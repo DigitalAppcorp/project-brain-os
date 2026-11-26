@@ -12,6 +12,11 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 | L-004 | Verificar que una fixture de prueba tiene la propiedad que se quiere detectar antes de juzgar al detector |
 | L-005 | Los tokens de los tests deben tolerar la tipografía del documento (− frente a -) |
 | L-006 | Medir el movimiento fotograma a fotograma; no aprobarlo a ojo |
+| L-007 | (escalada de L-002) En GSAP/HyperFrames, el tween de entrada empieza UN fotograma antes del corte; `motion_trace.py --cut` es obligatorio en cada corte |
+| L-008 | `motion_trace.py`: umbral por defecto (justo sobre el fondo) y `--cut` explícito; subir el umbral crea falsos EMPTY |
+| L-009 | En HyperFrames nunca animar autoAlpha/visibility en un `.clip`; animar un hijo. Ante un conflicto entre la doctrina escrita y el linter, gana el linter |
+| L-010 | El fotograma 0 muestra el gancho (es la miniatura). La línea final dura en pantalla ≥ max(2 s, 0,5 s + 0,3 s/palabra) |
+| L-012 | Ejecutar los checks del motor (`hyperframes lint` + `check`) antes de cada render |
 
 ---
 
@@ -56,5 +61,47 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 - Causa: confirmada por la comparación directa entre los dos métodos.
 - Regla: el movimiento se mide; la tira sirve de apoyo, no de veredicto.
 - Aplicado en: MOTION_GRAPHICS_CRAFT §7.3; `scripts/motion_trace.py`.
+
+### L-007 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: en la primera pieza de HyperFrames (`mg-demo` v01) el tween de entrada del corte 1 empezaba en el fotograma del corte (p=0). Es el mismo error de L-002, repetido en otro motor.
+- Evidencia: `motion_trace.py --cut 2.2` dio en v01 salida −61 px/f, entrada −102 (ratio 1,67, SPEED_MISMATCH). En v02, con el tween empezando en `2.2 − 1/30`, dio −61 / −62 (ratio 1,02). Corte 2 (Z): 1,21 → 1,04.
+- Causa: confirmada por medida en dos renders.
+- Regla: el tween de entrada empieza un fotograma antes del corte. Como el error se repitió (cláusula 9), `motion_trace.py --cut` pasa a ser obligatorio en cada corte del Motion Gate.
+- Aplicado en: MOTION_GRAPHICS_CRAFT §7.2–7.3; `index.html` de mg-demo (constante `F`).
+
+### L-008 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: ejecuté `motion_trace.py` con `--threshold 60` y reportó fotogramas EMPTY en 2.167 s y 4.6 s. Además, la detección automática del corte eligió mal el corte del zoom con blur.
+- Evidencia: `signalstats` dio YMAX 53 y 56 en esos fotogramas (fondo ≈ 11): eran fotogramas tenues, no vacíos. Con el umbral por defecto (25) y `--cut`, 0 EMPTY.
+- Causa: confirmada. El umbral lo subí yo; el blur y el cambio de escala desplazan el bounding box.
+- Regla: usar el umbral por defecto y pasar siempre `--cut`. Se añadió la opción `--cut` en segundos. Validado: v01 → WARN en el corte 1 y v02 → PASS en ambos cortes (cumple L-003).
+- Aplicado en: `scripts/motion_trace.py`; MOTION_GRAPHICS_CRAFT §7.3.
+
+### L-009 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: siguiendo la doctrina escrita de HyperFrames (`autoAlpha: 0` inicial en la escena entrante), animé `autoAlpha` sobre elementos `.clip`, y además dejé un `transform` en el CSS de un elemento que GSAP animaba.
+- Evidencia: `hyperframes lint` v0.9.100 devolvió 4 errores (`gsap_animates_clip_element` ×3 y `gsap_css_transform_conflict`).
+- Causa: confirmada. El framework gestiona la visibilidad de los clips según `data-start`/`data-duration`.
+- Regla: animar un hijo del clip, nunca el clip; GSAP es dueño del transform completo. Si la doctrina en prosa y el linter ejecutable chocan, gana el linter.
+- Aplicado en: MOTION_GRAPHICS_CRAFT §1 y §7.
+
+### L-010 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: la v00 empezaba con el fotograma 0 vacío y la línea final se veía 1,6 s.
+- Evidencia: `hyperframes check` (Craft) avisó `first_frame_empty` y `line_unread`.
+- Causa: confirmada. Mi módulo no tenía estas reglas.
+- Regla: el fotograma 0 ya muestra el gancho (es la miniatura en los reproductores sociales). La línea de cierre se ve al menos max(2 s, 0,5 s + 0,3 s por palabra).
+- Aplicado en: MOTION_GRAPHICS_CRAFT §6.
+
+### L-011 · 2026-11-26 · ACIERTO · UNIVERSAL · HYPOTHESIS
+- Qué pasó: usé como fuente de reserva una serif, a propósito, para que un fallo de carga de Segoe UI se notara en cualquier fotograma.
+- Evidencia: los fotogramas clave muestran Segoe UI (sans). Todavía no se ha probado con un caso de fallo, así que no se sabe si la técnica detecta el problema (L-003).
+- Causa: sin confirmar.
+- Regla: pendiente. Para confirmarla, renderizar con un nombre de fuente inexistente y comprobar que aparece la serif.
+- Aplicado en: solo documental.
+
+### L-012 · 2026-11-26 · ACIERTO · UNIVERSAL · ACTIVE
+- Qué pasó: los checks ejecutables de HyperFrames detectaron 4 errores y 2 problemas de oficio antes del primer render.
+- Evidencia: salida de `lint` y `check` (v00: 4 errores y 2 avisos de oficio → v02: 0 errores, "Check passed").
+- Causa: confirmada.
+- Regla: antes de cada render se ejecutan `hyperframes lint` y `hyperframes check`, y se corrigen todos los errores.
+- Aplicado en: MOTION_GRAPHICS_CRAFT §7.
 
 **Pendiente:** todavía no hay ninguna entrada basada en feedback del usuario sobre un video real. La primera edición que el usuario revise debe generar entradas según la cláusula 3.

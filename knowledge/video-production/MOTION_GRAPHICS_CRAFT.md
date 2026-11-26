@@ -36,7 +36,7 @@ Elegir por la tarea, nunca por costumbre.
 | Necesidad | Motor | Estado en esta máquina |
 |---|---|---|
 | Texto simple, contadores, barras, rótulos sobre clips | **FFmpeg** (`drawtext` con expresiones, `overlay`) | `TECHNICAL_SMOKE_PASS`: transición cut-the-curve renderizada y medida, con velocidad 1,0 en el corte (L-002) |
-| Tipografía cinética rica, UI, explainers, overlays con alfa, transiciones de catálogo | **HyperFrames** (HTML/CSS/GSAP → MP4/WebM determinista) | `DOC_VERIFIED`, `NOT_TESTED`. Node 24 y Chrome presentes; instalarlo requiere permiso del usuario |
+| Tipografía cinética rica, UI, explainers, overlays con alfa, transiciones de catálogo | **HyperFrames** (HTML/CSS/GSAP → MP4/WebM determinista) | `TECHNICAL_SMOKE_PASS` 2026-11-26 con `hyperframes@0.9.100` fijado (Node 24, Chrome del sistema, `--workers 2` por la poca RAM libre; 7,4 s renderizados en 16–35 s). Ejecutar siempre con `DO_NOT_TRACK=1 HYPERFRAMES_NO_TELEMETRY=1` y `--skip-skills`. Nunca animar `autoAlpha` en un `.clip` (L-009) |
 | Proyecto React o marca existente en Remotion | **Remotion** | `DOC_VERIFIED`, `NOT_TESTED`; licencia a verificar |
 | Logo, icono, lower third ligero, microinteracción | **Lottie/Skottie** | `DOC_VERIFIED`, `NOT_TESTED` |
 | Ecuaciones, grafos, diagramas formales | **Manim** | No instalado |
@@ -112,6 +112,8 @@ Blur en cortes Z: 10 px para texto y 18–20 px para superficies a pantalla comp
 
 ## 6. Sincronía con narración y con el material
 
+- **El fotograma 0 ya muestra el gancho**: es la miniatura en los reproductores sociales (L-010).
+- La línea de cierre se ve al menos **max(2 s, 0,5 s + 0,3 s por palabra)** (L-010).
 - El payoff aterriza **en la palabra**: la animación empieza `reveal_duration` antes del timestamp de la palabra clave.
 - Tarjetas que se leen a 1×: mínimo ~3 s; tarjeta simple 5–7 s; diagrama complejo 8–14 s. Acentos al ritmo de la música: 0,5–2 s.
 - Sostener el último fotograma ≥ 1 s antes del corte. Sobre voz en off: duración ≥ narración + 1 s.
@@ -127,9 +129,10 @@ Blur en cortes Z: 10 px para texto y 18–20 px para superficies a pantalla comp
 
 Un render de motion graphics no está terminado hasta pasar estas pruebas con evidencia:
 
+0. Checks del motor antes de renderizar: `hyperframes lint` y `hyperframes check`, con 0 errores (L-012).
 1. `ffprobe`: duración, fps, resolución y códec esperados.
 2. **Posiciones calculadas por índice de fotograma** (`n` en FFmpeg, frames en GSAP/Remotion) y **muestreo simétrico alrededor del corte**: el último fotograma de salida y el primero de entrada deben estar a la misma distancia de la mitad de la curva compuesta. Si no, la velocidad salta aunque las fórmulas sean espejo (L-002).
-3. `python -I scripts/motion_trace.py <video> --start <s> --end <s>`: posición por fotograma del contenido. Debe dar:
+3. **Obligatorio en cada corte** (L-007): `python -I scripts/motion_trace.py <video> --start <s> --end <s> --cut <s>`, con el umbral por defecto (L-008). En GSAP/HyperFrames, el tween de entrada empieza un fotograma antes del corte. Resultado esperado: posición por fotograma del contenido. Debe dar:
    - 0 fotogramas vacíos en la ventana del corte.
    - Velocidad de salida ≈ velocidad de entrada (ratio entre 0,8 y 1,25).
    - Dirección coherente con el ledger.

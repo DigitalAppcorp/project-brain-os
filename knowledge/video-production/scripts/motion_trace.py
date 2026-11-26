@@ -4,7 +4,8 @@
 Turns lessons L-001/L-002 into a check. For every frame in a window it reports the
 bounding box of content brighter than the background (via cropdetect), then:
   - flags EMPTY frames (nothing visible: the dead-frame bug),
-  - finds the cut (largest position jump, or --cut-frame),
+  - finds the cut (--cut seconds preferred; else largest position jump, which
+    misfires on blurred/zoom seams - L-008),
   - compares exit velocity (last frame before the cut) with entry velocity
     (first frame after it): ratio outside 0.8..1.25 is a WARN (L-002),
   - reports direction on both sides.
@@ -79,8 +80,9 @@ def main():
     ap.add_argument('video')
     ap.add_argument('--start', type=float, required=True, help='window start, seconds')
     ap.add_argument('--end', type=float, required=True, help='window end, seconds')
-    ap.add_argument('--threshold', type=int, default=25, help='luma above background counted as content (0-255)')
+    ap.add_argument('--threshold', type=int, default=25, help='luma counted as content (0-255). Keep it just above the background; raising it turns faint frames into false EMPTY (L-008)')
     ap.add_argument('--cut-frame', type=int, help='index of first frame after the cut, inside the window')
+    ap.add_argument('--cut', type=float, help='cut time in seconds (first frame of the incoming side); preferred over auto-detection')
     ap.add_argument('--json', action='store_true')
     args = ap.parse_args()
     if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
@@ -90,7 +92,11 @@ def main():
     width = int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
                                 'stream=width', '-of', 'csv=p=0', args.video],
                                text=True, stdout=subprocess.PIPE).stdout.strip() or 0)
-    rows, report = analyse(trace(args.video, args.start, args.end, args.threshold), width, args.cut_frame)
+    frames = trace(args.video, args.start, args.end, args.threshold)
+    cut_frame = args.cut_frame
+    if args.cut is not None:
+        cut_frame = next((i for i, f in enumerate(frames) if f['t'] >= args.cut - 1e-3), None)
+    rows, report = analyse(frames, width, cut_frame)
     if args.json:
         print(json.dumps({'report': report, 'rows': rows}, indent=2))
     else:
