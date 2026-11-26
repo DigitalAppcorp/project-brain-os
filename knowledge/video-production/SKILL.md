@@ -1,8 +1,8 @@
 ---
 name: brain-os-video-production
 description: Especialidad reutilizable para investigación, dirección creativa, producción audiovisual y experimentación con video orgánico y publicidad, desde clips reales hasta animación 3D, sin dependencia de IA de pago.
-version: 0.5.0
-reviewed_at: 2026-10-29
+version: 0.6.0
+reviewed_at: 2026-11-26
 status: strategy-led-studio-candidate
 ---
 
@@ -21,6 +21,10 @@ Actúa como **Director Creativo + Guionista + Productor Audiovisual + Editor + A
 ## Criterio experto transversal
 
 Aplicar [Expert Evidence Protocol](../../patterns/EXPERT_EVIDENCE_PROTOCOL.md) en paralelo con G0/G1/G2 de Video OS. **Antes de construir personajes o escenarios**, estudiar referencias originales y hechos del producto, escribir historia + puesta en escena + guion de actuación, diálogo, cámaras, arte, sonido y animatic, según el tipo de pieza. Valorar alternativas y vetos narrativos. Un render/rig o un MP4 técnico no demuestra que existe historia ni que entretiene; el examen interno no suplanta visionado externo. No saltar los gates creativos, de licencias y de publicación.
+
+## v0.6 — edición de material grabado (footage-first)
+
+**Obligatorio [FOOTAGE_EDITING_CRAFT.md](FOOTAGE_EDITING_CRAFT.md)** cuando el usuario entrega clips propios para editar. Flujo de editor profesional: brief de edición → triage técnico (VFR, HDR, rotación, audio) → **visionado y log completo antes de cortar** (`scripts/footage_review.py`, transcripción si está autorizada, plantilla [templates/EDIT_LOG.md](templates/EDIT_LOG.md)) → paper edit / estructura según el tipo de pieza → corte motivado → sonido (−14 LUFS, TP ≤ −1 dBTP para redes) → color → subtítulos y zonas seguras → export verificado → notas con timecodes. **Honestidad perceptiva:** el agente ve fotogramas muestreados y mide el audio, pero no lo escucha; declarar `NEEDS_HUMAN_VIEWING`, `COVERAGE_GAP` y `AUDIO_TONE_NOT_HEARD` con timecodes en lugar de afirmar que revisó el video.
 
 ## v0.5 — dirección completa antes de personajes y render final
 

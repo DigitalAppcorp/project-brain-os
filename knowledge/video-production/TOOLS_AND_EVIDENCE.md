@@ -32,6 +32,7 @@ Estas fuentes validan características y obligaciones generales, **no** los prec
 `NOT_CHECKED`: no se intentó. `DOC_VERIFIED`: fuente primaria confirma que la tecnología existe. `TECHNICAL_SMOKE_PASS`: se renderizó/reprodujo un archivo y se inspeccionó su metadata. `VISUAL_QA_PASS`: pieza examinada con criterio. `RELEASE_READY`: derechos, claims, copy, formatos, aceptación y atribución revisados.
 
 - FFmpeg: utilizar [scripts/render_smoke.py](scripts/render_smoke.py) con un still autorizado; probar MP4 y decodificación. El resultado es **una prueba de pipeline de montaje**, no una película 3D ni un anuncio evaluado.
+- Revisión de material: [scripts/footage_review.py](scripts/footage_review.py) genera triage ffprobe, contact sheet, forma de onda, escenas, silencios y loudness. Es evidencia para decidir, **no** visionado: movimiento, lip-sync y tono de voz siguen siendo `NEEDS_HUMAN_VIEWING`. Filtros comprobados en FFmpeg 9.0.1 essentials (2026-11-26): zscale/tonemap, vidstab, subtitles/ass, drawtext, loudnorm, ebur128, afftdn, deesser, sidechaincompress, scdet, lut3d.
 - Blender: instalar y ejecutar prueba original cuando se decida la ruta B; no marcar PASS antes.
 - Escenas humanas: prueba real de grabación/consentimiento antes de afirmar credibilidad.
 - Demo de producto: captura real y permisos verificados; ninguna captura ilustrativa debe venderse como producto.

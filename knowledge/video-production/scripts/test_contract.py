@@ -16,6 +16,7 @@ MODULES = [
     'INTENT_AND_STORY_STRATEGY.md', 'ELITE_STUDIO_WORKFLOW.md',
     'STRATEGY_REGRESSION_FIXTURES.md', 'DIRECTORIAL_SCRIPT_TO_SCREEN.md',
     'templates/EDITORIAL_WORKED_EXAMPLE.md', 'scripts/test_editorial_preflight.py',
+    'FOOTAGE_EDITING_CRAFT.md', 'templates/EDIT_LOG.md', 'scripts/footage_review.py',
 ]
 
 
@@ -27,7 +28,7 @@ class TestVideoOS(unittest.TestCase):
 
     def test_skill_contract(self):
         s = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('version: 0.5.0', s)
+        self.assertIn('version: 0.6.0', s)
         for token in ('READ_ONLY_AUDIT', 'PILOT_PRODUCTION', 'NOT_VALIDATED',
                       'Marketing Brain', 'Design Intelligence OS', 'derechos',
                       'producción', 'publicar', 'presupuesto'):
@@ -65,6 +66,15 @@ class TestVideoOS(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, d)
         self.assertIn('DIRECTORIAL_SCRIPT_TO_SCREEN.md', skill)
+
+    def test_footage_editing_craft(self):
+        f = (ROOT / 'FOOTAGE_EDITING_CRAFT.md').read_text(encoding='utf-8')
+        for token in ('NEEDS_HUMAN_VIEWING', 'COVERAGE_GAP', 'VFR', 'HDR', '14 LUFS',
+                      'paper edit', 'room tone', 'Zonas seguras', 'footage_review.py'):
+            with self.subTest(token=token):
+                self.assertIn(token, f)
+        self.assertIn('FOOTAGE_EDITING_CRAFT.md', (ROOT / 'SKILL.md').read_text(encoding='utf-8'))
+        ast.parse((ROOT / 'scripts/footage_review.py').read_text(encoding='utf-8'))
 
     def test_privacy_and_experiment_guards(self):
         q = (ROOT / 'QUALITY_AND_RIGHTS.md').read_text(encoding='utf-8')
