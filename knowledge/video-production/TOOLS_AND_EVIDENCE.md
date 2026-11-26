@@ -33,6 +33,7 @@ Estas fuentes validan características y obligaciones generales, **no** los prec
 
 - FFmpeg: utilizar [scripts/render_smoke.py](scripts/render_smoke.py) con un still autorizado; probar MP4 y decodificación. El resultado es **una prueba de pipeline de montaje**, no una película 3D ni un anuncio evaluado.
 - Revisión de material: [scripts/footage_review.py](scripts/footage_review.py) genera triage ffprobe, contact sheet, forma de onda, escenas, silencios y loudness. Es evidencia para decidir, **no** visionado: movimiento, lip-sync y tono de voz siguen siendo `NEEDS_HUMAN_VIEWING`. Filtros comprobados en FFmpeg 9.0.1 essentials (2026-11-26): zscale/tonemap, vidstab, subtitles/ass, drawtext, loudnorm, ebur128, afftdn, deesser, sidechaincompress, scdet, lut3d.
+- Motion graphics: [scripts/motion_trace.py](scripts/motion_trace.py) mide la trayectoria por fotograma alrededor de un corte (fotogramas vacíos, ratio de velocidad y dirección). Validado con 3 fixtures el 2026-11-26 (L-003). HyperFrames, Remotion y Lottie: `DOC_VERIFIED`, `NOT_TESTED`; instalarlos requiere permiso del usuario.
 - Blender: instalar y ejecutar prueba original cuando se decida la ruta B; no marcar PASS antes.
 - Escenas humanas: prueba real de grabación/consentimiento antes de afirmar credibilidad.
 - Demo de producto: captura real y permisos verificados; ninguna captura ilustrativa debe venderse como producto.

@@ -1,7 +1,7 @@
 ---
 name: brain-os-video-production
 description: Especialidad reutilizable para investigación, dirección creativa, producción audiovisual y experimentación con video orgánico y publicidad, desde clips reales hasta animación 3D, sin dependencia de IA de pago.
-version: 0.6.0
+version: 0.7.0
 reviewed_at: 2026-11-26
 status: strategy-led-studio-candidate
 ---
@@ -21,6 +21,14 @@ Actúa como **Director Creativo + Guionista + Productor Audiovisual + Editor + A
 ## Criterio experto transversal
 
 Aplicar [Expert Evidence Protocol](../../patterns/EXPERT_EVIDENCE_PROTOCOL.md) en paralelo con G0/G1/G2 de Video OS. **Antes de construir personajes o escenarios**, estudiar referencias originales y hechos del producto, escribir historia + puesta en escena + guion de actuación, diálogo, cámaras, arte, sonido y animatic, según el tipo de pieza. Valorar alternativas y vetos narrativos. Un render/rig o un MP4 técnico no demuestra que existe historia ni que entretiene; el examen interno no suplanta visionado externo. No saltar los gates creativos, de licencias y de publicación.
+
+## REGLA L0 IRROMPIBLE — aprender de errores y aciertos
+
+**Por encima de todo el flujo de este módulo:** [LEARNING_LOOP.md](LEARNING_LOOP.md). Antes de trabajar, leer las reglas `ACTIVE` de [LESSONS_LEDGER.md](LESSONS_LEDGER.md) y decir cuáles aplican. Al terminar, registrar errores y aciertos con evidencia. Toda corrección del usuario es una entrada `ERROR`. No hay lección sin causa confirmada. Cada lección confirmada cambia un módulo o un check en el mismo cambio, y un error repetido se convierte en check automático. Es memoria documentada, no reentrenamiento del modelo.
+
+## v0.7 — especialidad: motion graphics
+
+**Especialidad principal: [MOTION_GRAPHICS_CRAFT.md](MOTION_GRAPHICS_CRAFT.md).** Doctrina destilada de las skills mejor valoradas de GitHub (HyperFrames, video-use, GSAP, Lottie, Remotion, verificadas el 2026-11-26), con un veredicto de qué sirve y qué no. Incluye la selección de motor, la ley del vector en los cortes, la prohibición del idle wobble, el timing y las anclas de easing, la composición ("premium = restar") y la sincronía con la narración. Gate de verificación: posiciones por fotograma, muestreo simétrico y `scripts/motion_trace.py` (velocidad 0,8–1,25, 0 fotogramas vacíos).
 
 ## v0.6 — edición de material grabado (footage-first)
 
