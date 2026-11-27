@@ -52,6 +52,11 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 | L-047 | (USER) Al usuario le importa la información dada de forma conversacional (pregunta de un comensal → respuesta natural del chef) más que la información de anuncio; buscarla en el material y estructurarla como pregunta → respuesta (amplía L-042) |
 | L-048 | (USER, regla del usuario) Una conversación nunca se corta a medias: el último tramo termina en un cierre real (una despedida, un agradecimiento, una respuesta acabada) y, si en medio hay material inservible, se salta con un corte hasta ese cierre. Comprobar con horquilla el final de cada tramo que no es el último: la cola del último tramo ya no tapa los finales recortados |
 | L-049 | (USER) Retrato del cliente con su propia voz + conversación real con comensales cerrada en un final natural ("Casado con la cocina" v03, aprobada): formato que repetir con otros protagonistas |
+| L-050 | (escalada de L-038) Render solo detrás de un `check` aprobado y encadenado con `&&` (`hyperframes check` devuelve 1 si falla; verificado). Nunca `;` entre comprobación y render |
+| L-051 | Antes de preguntar al usuario por nombres (platos, productos), buscar en sus propias fotos un documento oficial (menú, cartel); usar esa forma literal (amplía L-020) |
+| L-053 | (USER) Para la voz en off de títulos este usuario quiere ElevenLabs (voz Roger, la masculina de PAZO; Eleven v4, idioma Español) y solo el texto del título: nunca "número uno, número dos" ni números en las fichas. La voz clonada local fue rechazada |
+| L-054 | Cuando se mezclan voces de distintas fuentes (directo y voz en off o IA), cada pieza se mide y se nivela a un objetivo común de diálogo antes de mezclar, y la voz en off entra DESPUÉS del compresor. Se verifica midiendo la sonoridad de cada frase en el máster |
+| L-055 | (USER) "Qué pedir" aprobado (v04): avance de los platos → nombre del menú en ficha + voz de título ElevenLabs nivelada → sonido real (chef, camarero) → cierre con pregunta. Formato de guía de platos reutilizable |
 ---
 
 ### L-001 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
@@ -397,4 +402,79 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 - Causa: aprobación explícita; sin datos de audiencia (AUDIENCE_UNKNOWN).
 - Regla: para piezas de persona, usar la estructura voz propia → prueba visual → pregunta real de un cliente → respuesta natural → cierre real de la conversación → panel de marca. Aplicar L-043 (horquilla), L-046 y L-048 (colas y cierres) en cada tramo.
 - Aplicado en: `cantuccio-reel/project.md` (F = FINAL, v03).
+
+### L-050 · 2026-11-27 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: en "Qué pedir" v01 encadené `check …; render …`. La comprobación falló (`text_occluded`: la placa del subtítulo del chef tapaba la descripción de la ficha 01) y el render se ejecutó de todos modos.
+- Evidencia: el log muestra "Check failed" y, a continuación, "render exit 0". Prueba con una copia en la que reintroduje el solape: `hyperframes check` devuelve el código 1 y escribe "Check failed". Tras corregirlo (subtítulo a y 482, 38 px), el `check` pasa y el render va encadenado con `&&`.
+- Causa: confirmada. Usé `;`, que no tiene en cuenta el código de salida. Es una recaída en L-038.
+- Regla: comprobación y render, siempre con `&&` (o comprobar "Check passed"); el render no se lanza en el mismo comando que algo que pueda fallar sin cortar la cadena. Si vuelve a pasar, crear un script `render_gated` (cláusula 9).
+- Aplicado en: `cantuccio-reel/que_pedir/` (cadena de render).
+
+### L-051 · 2026-11-27 · ACIERTO · UNIVERSAL · ACTIVE
+- Qué pasó: D "Qué pedir" estaba parado desde hacía tiempo por "faltan los nombres de los platos". Entre las 21 fotos HEIC del usuario, dos eran las páginas del menú impreso (142726 y 142741), con nombres, descripciones y precios.
+- Evidencia: emparejé 4 platos del material con sus nombres literales (Mezzelune all'Aragosta, Pacheri all'Alishero, Spaghetti alla Carbonara, Salmone alla Griglia) sin hacer preguntas de identificación. Dejé fuera los de identificación dudosa (una carne en tabla y una pizza).
+- Causa: confirmada; las fotos no se habían revisado durante el triaje inicial.
+- Regla: en el triaje, revisar también las fotos (HEIC → `ffmpeg -i x.heic full.png`, sin filtros: el HEIF va en mosaico por un filtergraph complejo), buscando documentos con datos oficiales; se publica su forma literal, sin corregir erratas. Los precios se omiten salvo que el usuario los pida.
+- Aplicado en: `cantuccio-reel/que_pedir/` (fichas y panel final).
+
+### L-052 · 2026-11-27 · ACIERTO · UNIVERSAL · RETIRED
+- Qué pasó: el usuario pidió voz de IA para los títulos ("quiza usar la voz del chef") y eligió clonar la voz del Chef Gaudo; confirmó en el chat que el chef dio su permiso, y quedó anotado en project.md.
+- Montaje local, solo con CPU (7,3 GB de RAM y 8 GB libres en disco), ~1,5 GB en total:
+  - OpenVoice V2 (MIT) y MeloTTS-Spanish (MIT), licencias verificadas en el LICENSE y en Hugging Face;
+  - BETO (la voz base): sus autores declaran la intención de CC BY 4.0, con una advertencia sobre los datos;
+  - descartados: XTTS v2 (no comercial) y VoxCPM2 (no cabe en esta RAM).
+- Evidencia: huella de timbre (extract_se) medida por similitud de coseno:
+  - un fragmento real del chef no usado en la referencia: 0,93;
+  - la voz base: 0,27;
+  - los clones: 0,64–0,77 en el primer intento y 0,76–0,82 en el tercero.
+- Inteligibilidad medida con whisper:
+  - "Pakeri" → /pax/: el lector del texto convierte la "k" en "j"; con "Páqueri" sale /k/;
+  - "Espagueti" se transcribe como "Espadete" en todas las variantes; se sustituyó por "La carbonara";
+  - las frases cortas ("¿Cuál pides primero?") salen ininteligibles; alargadas funcionan.
+- Fallo del proceso: el script generado para la v02 dejó una ruta antigua y el paso final de ganancia leía el audio de la v01. Lo vi en la salida de la versión anterior; ninguna comprobación lo habría detectado.
+- Causa: pendiente de la opinión del usuario sobre cómo suena (HYPOTHESIS).
+- Regla:
+  - comprobar el permiso del dueño de la voz antes de nada;
+  - usar la voz clonada solo para texto de marca;
+  - medir el parecido con un control real y un control base, y la inteligibilidad con transcripción;
+  - revisar los fonemas del lector cuando falla una palabra;
+  - frases de más de 2 s;
+  - al derivar un script de otro, buscar las rutas de la versión anterior que hayan quedado (`grep` del nombre viejo; el resultado debe ser 0).
+- Aplicado en: `cantuccio-reel/voz_ia/synth.py`, `que_pedir/build_d2.py`, `que_pedir/mg2/`.
+- **Retirada 2026-11-27:** el usuario rechazó el resultado ("No suena nada bien"); la reemplaza L-053. Se conserva la parte de proceso: permiso del dueño de la voz confirmado en el chat y anotado, licencias verificadas y medición con control.
+
+### L-053 · 2026-11-27 · ERROR · USER · ACTIVE
+- Qué pasó: el usuario rechazó la voz clonada de la v02 ("No suena nada bien") y la numeración ("deja de decir numero uno, numero dos y asi, solo di el nombre del plato y el titulo no numeros"). Pidió una voz masculina de las de PAZO y, a continuación, "usa elevenlabs".
+- Evidencia: en ElevenLabs (cuenta del usuario, Chrome) con la voz Roger, Eleven v4 e idioma Español: 1 generación de 169 caracteres, sin compras; se descargó solo la primera toma, con su permiso. Cortada por sus pausas, las 6 frases se entienden en la transcripción, incluidos los nombres italianos ("Spaghetti alla Carbonara", que con MeloTTS y con Kokoro salía "Espadete"). v03: 25,4 s, −14,1 LUFS, sujeto 25/25 PASS (la composición de Kokoro se reutilizó, porque la línea de tiempo es idéntica).
+- Causa: confirmada por el usuario. La clonación local en CPU (0,76–0,82 de parecido) no basta para su oído, y los números sobraban.
+- Regla: voz en off de títulos con ElevenLabs (Roger, v4, Español), todas las frases en una sola generación separadas por saltos de línea y cortadas por los silencios (menos créditos y una sola descarga). Antes de descargar se pide permiso. Solo el texto del título, sin numerar. L-052 queda como guía de permiso y medición, no como método recomendado.
+- Aplicado en: `cantuccio-reel/voz_ia/elevenlabs/` (VOICE-MANIFEST.json), `que_pedir/build_d4.py`, `que_pedir/mg3/`.
+
+### L-054 · 2026-11-27 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: en "Qué pedir" v03, el usuario: "la voz de ia no tiene tanto volumen como la voz del chef, se oye muy bajita la voz con ia".
+- Evidencia:
+  - Medida por frase en el máster v03: IA de −12,4 a −15,7 LUFS; voces reales de −11,4 a −12,4. La IA iba entre 1 y 4 dB por debajo y desigual entre frases.
+  - Al nivelar cada pieza a −16 LUFS, las voces reales necesitaron −8 a −9 dB y la IA +6 a +8 dB.
+  - Primer intento: la IA entraba junto a las voces reales antes del compresor (umbral −20 dB, ratio 2,5), que se comía la subida: +1,5 dB de entrada salían ~0 dB.
+  - Con la IA sumada después del compresor: IA de media −13,3 frente a −13,7 de las voces reales (+0,4 dB), máster −14,7 LUFS / −1,4 dBTP.
+- Causa: confirmada. El loudnorm de la mezcla iguala el total, no las fuentes. Las tomas de ElevenLabs llegan ~15 dB por debajo del audio del móvil con micrófono de solapa, y el compresor común aplasta las correcciones de ganancia.
+- Regla:
+  - medir la sonoridad integrada de cada pieza de voz (directo y voz en off) y darle la ganancia hacia un objetivo común antes de mezclar;
+  - la voz en off se suma después de la compresión del diálogo y el ambiente;
+  - verificar midiendo la sonoridad de cada frase en el máster (IA respecto a voces reales en ±1 dB).
+- Aplicado en: `cantuccio-reel/que_pedir/build_d5.py` (DIALOG_LUFS, VO_BOOST_DB, la voz en off después del compresor).
+
+### L-055 · 2026-11-27 · ACIERTO · USER · ACTIVE
+- Qué pasó: el usuario aprobó "Qué pedir" v04 ("Aprobada"). Estructura: avance de 4 platos con "¿Primera vez en Cantuccio? Pide esto", cada plato con su nombre literal del menú impreso (L-051) en una ficha que respeta al sujeto, la voz de título de ElevenLabs Roger diciendo solo el nombre (L-053) y nivelada con el diálogo (L-054), el sonido real (el chef sobre las mezzelune, el camarero sobre la carbonara) y un cierre con la pregunta "¿Y tú, cuál vas a pedir primero?", horario y dirección.
+- Evidencia: cita del usuario: "Aprobada". Máster: 25,4 s, −14,7 LUFS / −1,4 dBTP, sujeto 25/25 PASS, IA a +0,4 dB de las voces reales.
+- Causa: aprobación explícita tras tres correcciones (voz, números, volumen); sin datos de audiencia (AUDIENCE_UNKNOWN).
+- Regla: guía de platos = nombres oficiales + voz de título nivelada + una frase real por plato cuando exista + cierre con pregunta al espectador; sin precios salvo que se pidan.
+- Aplicado en: `cantuccio-reel/project.md` (D = FINAL, v04).
+
+## Consolidación 2026-11-27 (cláusula 10, L-041..L-055)
+- **Duplicados con la misma causa:**
+  - L-043 + L-046 + L-048: límites de corte y colas fijados con tiempos por palabra de whisper. Se mantienen separadas por su ámbito (corte / cola / conversación), pero el error se repitió → **cláusula 9: escalar a herramienta** `voice_tools.py bracket` (busca el final o el inicio de una palabra con ventanas de horquilla y el valle de nivel). PENDIENTE.
+  - L-038 + L-050: render lanzado tras una comprobación fallida, dos veces → **cláusula 9: escalar** a un script `render_gated` (`check` → `render` solo si "Check passed" y código 0 → conteo de fotogramas). PENDIENTE.
+- **HYPOTHESIS revisadas:** L-052 → RETIRED (refutada por el usuario, la reemplaza L-053). L-011 sigue en HYPOTHESIS (sin datos nuevos).
+- **Enlaces:** L-046, L-048, L-051, L-054 enlazadas desde FOOTAGE_EDITING_CRAFT; L-050 desde MOTION_GRAPHICS_CRAFT; L-053 desde TOOLS_AND_EVIDENCE.
 

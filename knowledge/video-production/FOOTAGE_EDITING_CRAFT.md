@@ -38,6 +38,8 @@ Preguntar solo lo que no se pueda deducir; si el usuario no sabe, proponer un va
 
 ## 2. Ingesta y triage técnico
 
+- Las fotos del cliente también se revisan (HEIC → PNG con ffmpeg, sin filtros): menús y carteles dan los nombres oficiales; se usa su forma literal (L-051).
+
 Ejecutar `python -I scripts/footage_review.py <carpeta_o_archivos> --out <carpeta_revision>` (o equivalente). Revisar por clip:
 
 | Riesgo típico de móvil | Síntoma | Corrección estándar |
@@ -71,6 +73,7 @@ Plantilla: [templates/EDIT_LOG.md](templates/EDIT_LOG.md).
 - `levels`: nivel por ventanas con el método validado (`asetnsamples` + `astats reset=1`; L-021). Nunca usar números de un medidor que no se haya probado con la fixture de encendido/apagado.
 - `jumpcut`: trozos de habla dentro de una frase, cortando valles más bajos que el suelo de ruido + ~4 dB (L-022).
 - `locate`: palabras sueltas sobre ruido, con ventanas de 3 s cada 0,5 s y su intersección; lo que solo oye una ventana se descarta (L-025).
+- Colas y conversaciones (L-046, L-048): el último tramo de voz se cierra en un final real (despedida, agradecimiento, respuesta acabada), nunca sobre la frase de otra persona; transcribir a las dos partes de la conversación y, cada vez que un tramo deja de ser el último, repetir la horquilla de su final.
 - Corte junto a una palabra (L-043): los tiempos por palabra de whisper pueden adelantarse ~0,4 s. Horquilla con ventanas de ≥ 6 s que terminan en candidatos cada ~0,1 s (la palabra está completa desde la primera ventana que la oye) y corte en el valle de nivel siguiente (10–40 ms).
 - `roundtrip`: retranscribe el audio cortado por bloques de ≥ 6 s y compara con el texto esperado (L-023). Las frases cortas aisladas → NEEDS_HUMAN_LISTENING.
 Transcripción local: whisper.cpp + `ggml-small` (ver TOOLS_AND_EVIDENCE). Los tiempos de inicio de whisper son buenos; los de final se alargan hasta la palabra siguiente, y en ruido puede inventar frases.
@@ -106,6 +109,8 @@ No hay plantilla universal; elegir el motor del video:
 - **Estabilización**: `vidstabdetect`/`vidstabtransform` en tomas con temblor molesto; implica recorte (zoom ~5–10 %); no estabilizar movimiento intencional.
 
 ## 6. Sonido (la mitad del video)
+
+- Voces de fuentes distintas (directo + voz en off o IA): cada pieza se mide y se nivela a un objetivo común de diálogo antes de mezclar, y la voz en off entra después del compresor; se verifica midiendo cada frase en el máster, con un margen de ±1 dB (L-054).
 
 Orden de trabajo: **limpieza → nivelación → mezcla → loudness final**.
 

@@ -39,6 +39,14 @@ Estas fuentes validan características y obligaciones generales, **no** los prec
 - HyperFrames 0.9.100 `check`: detecta zonas seguras de TikTok/Reels/Shorts por elemento y tiempo. La columna de iconos de TikTok invade x>800 en y≈650–1450.
 - `text_subject_check.py`: mide, sobre la capa gráfica renderizada (alfa), qué porcentaje de la caja anotada del sujeto queda tapado. Validado 2026-11-26: "Día de apertura" v01 FAIL (63,4 %) frente a v02 PASS (0,9 %). Las cajas de sujeto son anotaciones humanas; no detecta sujetos.
 - `hf_transform_lint.py`: detecta en el CSS/JS de una composición los `transform` que GSAP no puede descomponer (escala 0 + otra función). Validado 2026-11-26 con una fixture mala (FAIL) y otra buena (PASS).
+- Voz de títulos (2026-11-27, L-053): ElevenLabs en la cuenta del usuario (Chrome), voz Roger, Eleven v4, idioma Español.
+  - Todas las frases en una sola generación y cortadas por los silencios.
+  - Descargar solo con permiso; nunca comprar.
+- Voz clonada local (RETIRADA, L-052; con permiso del dueño de la voz): OpenVoice V2 + MeloTTS-Spanish (MIT) en `%LOCALAPPDATA%/voiceclone` (Python 3.11 vía uv, PyTorch para CPU).
+  - Parches locales: MeloTTS solo en español; ToneColorConverter con `enable_watermark`.
+  - ~1,5 min para 6 frases.
+  - Similitud de timbre de 0,76–0,82 frente a un control real de 0,93.
+  - Script: `cantuccio-reel/voz_ia/synth.py`.
 - Blender: instalar y ejecutar prueba original cuando se decida la ruta B; no marcar PASS antes.
 - Escenas humanas: prueba real de grabación/consentimiento antes de afirmar credibilidad.
 - Demo de producto: captura real y permisos verificados; ninguna captura ilustrativa debe venderse como producto.
