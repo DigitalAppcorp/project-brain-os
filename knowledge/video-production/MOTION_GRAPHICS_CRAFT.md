@@ -44,6 +44,10 @@ Elegir por la tarea, nunca por costumbre.
 
 Siempre: los overlays se renderizan por separado, se verifican con `ffprobe` y después se componen sobre el material.
 
+**Pipeline probado para piezas de cliente (Cantuccio v05):** montaje (cortes + voz) → exportar la línea de tiempo palabra por palabra a JSON → composición HyperFrames que lee esos datos (títulos ligados al plano, subtítulos al sonido; L-024) → `hyperframes check` sin avisos de zona segura TikTok/Reels/Shorts → render `--format webm` con alfa → `overlay` con `setpts=N/(fps*TB)` en la base y en la capa (L-030) → medición de cada corte. Retícula: una sola por pieza; en 9:16, alineada a la izquierda en x≈120 dentro de la columna segura (la columna de iconos de TikTok ocupa x>800 en la franja y=650–1450). Lo centrado, solo en paneles de ancho completo y centrado de verdad (L-032, hipótesis).
+
+**Regla de entrega (L-027):** una pieza de cliente con motion graphics no se entrega hecha con `drawtext`. `drawtext` sirve para prototipos de tiempos. La capa entregable se construye con un sistema visual definido (paleta de la marca real, tipografías con licencia, retícula y zonas seguras, un vocabulario de 3–5 animaciones con easing) en HyperFrames/GSAP, se renderiza con alfa y se compone sobre el montaje.
+
 ## 2. Ley del movimiento entre escenas (adaptada de HyperFrames)
 
 1. **Ley del vector**: cómo sale la escena A decide cómo entra la B. Mismo eje, misma dirección, velocidad igualada y corte a mitad del movimiento en ambos lados.
@@ -58,7 +62,7 @@ Siempre: los overlays se renderizan por separado, se verifican con `ffprobe` y d
 4. **Movimiento causal**: clic → aplastamiento → impulso → vuelo → impacto → rebote → revelación. El efecto empieza **en el mismo fotograma** que su causa. Los objetos con más masa reaccionan más lento.
 5. **Ledger de cortes antes de animar**: una fila por corte con tiempo, vector de salida y vector de entrada (eje + signo), técnica y carrier. Si una fila no casa, se arregla el plan, no el easing.
 
-**Cut-the-curve** (el corte por defecto entre escenas):
+**Cut-the-curve** (el corte por defecto entre escenas). En GSAP/HyperFrames usar SIEMPRE las funciones de [templates/hf_seam_helpers.js](templates/hf_seam_helpers.js) (`ctcIn`, `ctcOut`, `ctcOutHard`). El fallo de sincronía en los cortes se repitió 3 veces (L-002 → L-007 → L-029); por la cláusula 9 ya no se escribe a mano:
 - Recorrido parcial de ~12 % del ancho del encuadre (~230 px en 1920), nunca salir completamente de pantalla.
 - Eases espejados: salida `power4.in` y entrada `power4.out`, con la misma distancia y duración.
 - La salida se desvanece a ~25–30 % de su recorrido; la entrada arranca a ~0,35 de opacidad a mitad del trayecto.
@@ -113,7 +117,9 @@ Blur en cortes Z: 10 px para texto y 18–20 px para superficies a pantalla comp
 ## 6. Sincronía con narración y con el material
 
 - **El fotograma 0 ya muestra el gancho**: es la miniatura en los reproductores sociales (L-010).
+- Texto sobre material: en el fotograma 0, ≥ 85 % de opacidad; veladura con degradado suave, nunca una caja de borde duro (L-017).
 - La línea de cierre se ve al menos **max(2 s, 0,5 s + 0,3 s por palabra)** (L-010).
+- Cada capa de texto se liga a una sola cosa: el título al **plano** y el subtítulo al **sonido** (L-024).
 - El payoff aterriza **en la palabra**: la animación empieza `reveal_duration` antes del timestamp de la palabra clave.
 - Tarjetas que se leen a 1×: mínimo ~3 s; tarjeta simple 5–7 s; diagrama complejo 8–14 s. Acentos al ritmo de la música: 0,5–2 s.
 - Sostener el último fotograma ≥ 1 s antes del corte. Sobre voz en off: duración ≥ narración + 1 s.
@@ -132,10 +138,12 @@ Un render de motion graphics no está terminado hasta pasar estas pruebas con ev
 0. Checks del motor antes de renderizar: `hyperframes lint` y `hyperframes check`, con 0 errores (L-012).
 1. `ffprobe`: duración, fps, resolución y códec esperados.
 2. **Posiciones calculadas por índice de fotograma** (`n` en FFmpeg, frames en GSAP/Remotion) y **muestreo simétrico alrededor del corte**: el último fotograma de salida y el primero de entrada deben estar a la misma distancia de la mitad de la curva compuesta. Si no, la velocidad salta aunque las fórmulas sean espejo (L-002).
-3. **Obligatorio en cada corte** (L-007): `python -I scripts/motion_trace.py <video> --start <s> --end <s> --cut <s>`, con el umbral por defecto (L-008). En GSAP/HyperFrames, el tween de entrada empieza un fotograma antes del corte. Resultado esperado: posición por fotograma del contenido. Debe dar:
+3. **Medir, no aprobar a ojo** (L-006). **Obligatorio en cada corte** (L-007): `python -I scripts/motion_trace.py <video> --start <s> --end <s> --cut <s>`, con el umbral por defecto (L-008). En GSAP/HyperFrames, el tween de entrada empieza un fotograma antes del corte. Resultado esperado: posición por fotograma del contenido. Debe dar:
    - 0 fotogramas vacíos en la ventana del corte.
    - Velocidad de salida ≈ velocidad de entrada (ratio entre 0,8 y 1,25).
    - Dirección coherente con el ledger.
+3b. **Cortes en GSAP/HyperFrames** (L-029): cambios de visibilidad a medio fotograma del corte; cero solapamiento.
+3c. **Composición de una capa WebM** (L-030): `setpts=N/(fps*TB)` en la base y en la capa antes de `overlay`; medir sobre la composición.
 4. Tira de fotogramas alrededor de cada corte (±0,5 s) revisada a ojo. **Una tira reducida engaña**: un elemento tenue parece ausente. Lo que se vea en la tira se confirma con medida (`signalstats` YMAX o `motion_trace.py`) antes de diagnosticar (L-001).
 5. `blackdetect` / `freezedetect` sobre la pieza completa.
 6. Fotograma de inicio, medio, final y de cada payoff. Legibilidad a tamaño de móvil.

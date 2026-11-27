@@ -1,7 +1,7 @@
 ---
 name: brain-os-video-production
 description: Especialidad reutilizable para investigación, dirección creativa, producción audiovisual y experimentación con video orgánico y publicidad, desde clips reales hasta animación 3D, sin dependencia de IA de pago.
-version: 0.7.0
+version: 0.8.0
 reviewed_at: 2026-11-26
 status: strategy-led-studio-candidate
 ---
@@ -25,6 +25,13 @@ Aplicar [Expert Evidence Protocol](../../patterns/EXPERT_EVIDENCE_PROTOCOL.md) e
 ## REGLA L0 IRROMPIBLE — aprender de errores y aciertos
 
 **Por encima de todo el flujo de este módulo:** [LEARNING_LOOP.md](LEARNING_LOOP.md). Antes de trabajar, leer las reglas `ACTIVE` de [LESSONS_LEDGER.md](LESSONS_LEDGER.md) y decir cuáles aplican. Al terminar, registrar errores y aciertos con evidencia. Toda corrección del usuario es una entrada `ERROR`. No hay lección sin causa confirmada. Cada lección confirmada cambia un módulo o un check en el mismo cambio, y un error repetido se convierte en check automático. Es memoria documentada, no reentrenamiento del modelo.
+
+## v0.8 — primer encargo real (Cantuccio): voz con ruido + motion graphics de cliente
+
+Consolidación tras 32 lecciones (cláusula 10). Lo que pasa a ser obligatorio:
+- **Voz en ruido** (cocinas, locales): [scripts/voice_tools.py](scripts/voice_tools.py) — `levels` (medidor validado, L-021), `jumpcut` (umbral relativo al rango ruido→voz, L-022), `locate` (palabras sueltas por ventanas, L-025), `roundtrip` (retranscripción por bloques ≥ 6 s, L-023). Transcripción local con whisper.cpp. Validado con fixtures ([scripts/test_voice_tools.py](scripts/test_voice_tools.py)).
+- **Motion graphics de cliente**: nunca `drawtext` (L-027). Sistema visual de la marca → HyperFrames/GSAP con [templates/hf_seam_helpers.js](templates/hf_seam_helpers.js) (cortes con medio fotograma y cero solapamiento, L-029) → `hyperframes check` sin avisos de zona segura → WebM con alfa → composición con `setpts=N/(fps*TB)` (L-030) → `motion_trace.py --cut` en cada corte.
+- **Feedback del usuario**: toda corrección y todo elogio entran al ledger con la cita literal; los datos del cliente se guardan en el `project.md` del proyecto (L-020).
 
 ## v0.7 — especialidad: motion graphics
 

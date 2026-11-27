@@ -101,8 +101,10 @@ def analyse_audio(path, out_dir, noise_db, min_silence):
     return silences, loud, wave if wave.exists() else None
 
 
-def scenes(path, threshold):
-    res = run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-an', '-vf',
+def scenes(path, threshold, full=False):
+    # Default: keyframes only (L-013). Full decode of 4K/60 phone footage took ~6x real time.
+    skip = [] if full else ['-skip_frame', 'nokey']
+    res = run(['ffmpeg', '-hide_banner', '-nostats', *skip, '-i', str(path), '-an', '-vf',
                f"scale=320:-2,select='gt(scene,{threshold})',showinfo", '-f', 'null', '-'])
     return [round(float(t), 2) for t in re.findall(r'pts_time:([\d.]+)', res.stderr)]
 
@@ -128,6 +130,9 @@ def flags(info):
         out.append('very quiet audio (< -30 LUFS)')
     if loud.get('true_peak_dbfs') is not None and loud['true_peak_dbfs'] > -0.5:
         out.append('possible clipping (peak > -0.5 dBFS)')
+    # L-014 (retired) / L-022: high room/kitchen noise floor; absolute -35 dB silence detection finds nothing.
+    if a and loud.get('lra_lu') is not None and loud['lra_lu'] < 5 and not info.get('silences_s'):
+        out.append('FLAT_DYNAMICS (LRA < 5 LU, no silences at -35 dB): high noise floor - use a threshold relative to the measured floor (p10 + ~4 dB) and confirm with the transcript (L-022)')
     return out
 
 
@@ -151,6 +156,8 @@ def main():
     ap.add_argument('--scene', type=float, default=0.3, help='scene-change threshold 0..1')
     ap.add_argument('--silence-db', type=float, default=-35)
     ap.add_argument('--silence-min', type=float, default=0.5)
+    ap.add_argument('--full-scenes', action='store_true', help='decode every frame for scene changes (slow on 4K)')
+    ap.add_argument('--resume', action='store_true', help='skip clips that already have review.json')
     args = ap.parse_args()
     if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
         ap.error('ffmpeg and ffprobe are required on PATH')
@@ -162,17 +169,24 @@ def main():
     for idx, f in enumerate(files, 1):
         clip_dir = args.out / f'{idx:02d}_{re.sub(r"[^A-Za-z0-9_.-]", "_", f.stem)[:40]}'
         clip_dir.mkdir(parents=True, exist_ok=True)
+        if args.resume and (clip_dir / 'review.json').is_file():
+            info = json.loads((clip_dir / 'review.json').read_text(encoding='utf-8'))
+            sheet = clip_dir / 'contact_sheet.jpg'
+            rows.append((idx, f, clip_dir, info, sheet if sheet.exists() else None))
+            print(f'[{idx}/{len(files)}] {f.name}: resumed', flush=True)
+            continue
         info = probe(f)
         times, sheet = contact_sheet(f, info, clip_dir, args.frames, args.cols)
         info['sheet_times_s'] = times
-        info['scene_changes_s'] = scenes(f, args.scene) if 'video' in info else []
+        info['scene_changes_s'] = scenes(f, args.scene, args.full_scenes) if 'video' in info else []
+        info['scene_precision'] = 'every frame' if args.full_scenes else 'keyframes only'
         if 'audio' in info:
             info['silences_s'], info['loudness'], _ = analyse_audio(f, clip_dir, args.silence_db, args.silence_min)
         info['flags'] = flags(info)
         info['source'] = str(f)
         info['not_verified'] = ['motion/shake', 'lip-sync', 'voice tone', 'music feel']
         (clip_dir / 'review.json').write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding='utf-8')
-        print(f'[{idx}/{len(files)}] {f.name}: {", ".join(info["flags"]) or "no flags"}')
+        print(f'[{idx}/{len(files)}] {f.name}: {", ".join(info["flags"]) or "no flags"}', flush=True)
         rows.append((idx, f, clip_dir, info, sheet))
     lines = ['# Footage review', '', 'Evidence for editing decisions. Frames are samples, audio is measured not heard.', '',
              '| # | Clip | Dur s | Video | Audio LUFS / peak | Scenes | Silences | Flags |',

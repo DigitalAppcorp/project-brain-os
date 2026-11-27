@@ -11,7 +11,7 @@ Honestidad de base: "automejora" significa **memoria documentada, reglas y compr
 3. **Toda corrección del usuario es una entrada `ERROR`**, citando sus palabras y el timecode. Si el agente no está de acuerdo, lo anota en la misma entrada, pero no la omite.
 4. **Primero la causa, después la lección.** Una causa solo se registra como confirmada si se reprodujo o se midió. Si no, la entrada es `HYPOTHESIS` y no genera regla. (Origen: L-001, un diagnóstico visual que resultó falso.)
 5. **Un acierto exige evidencia externa al autor**: una medida, un check superado, la aprobación explícita del usuario con su motivo o una métrica real con denominador. El autoelogio no cuenta.
-6. **La lección cambia el sistema en el mismo cambio.** Una lección confirmada se escribe en el módulo que corresponde (por ejemplo [MOTION_GRAPHICS_CRAFT.md](MOTION_GRAPHICS_CRAFT.md) o [FOOTAGE_EDITING_CRAFT.md](FOOTAGE_EDITING_CRAFT.md)) junto con su ID. **Si se puede comprobar con una máquina, se convierte en check**, con un caso que debe fallar y otro que debe pasar (origen: L-003).
+6. **La lección cambia el sistema en el mismo cambio.** Una lección confirmada se escribe en el módulo que corresponde (por ejemplo [MOTION_GRAPHICS_CRAFT.md](MOTION_GRAPHICS_CRAFT.md) o [FOOTAGE_EDITING_CRAFT.md](FOOTAGE_EDITING_CRAFT.md)) junto con su ID. **Si se puede comprobar con una máquina, se convierte en check**, con un caso que debe fallar y otro que debe pasar (origen: L-003). Las fixtures se comprueban antes de juzgar al detector (L-004), y cualquier medidor nuevo se valida con una fixture conocida antes de usar sus números (L-021).
 7. **Alcance explícito**:
    - `UNIVERSAL`: oficio que vale siempre.
    - `USER`: preferencia de este usuario.

@@ -18,6 +18,7 @@ MODULES = [
     'templates/EDITORIAL_WORKED_EXAMPLE.md', 'scripts/test_editorial_preflight.py',
     'FOOTAGE_EDITING_CRAFT.md', 'templates/EDIT_LOG.md', 'scripts/footage_review.py',
     'MOTION_GRAPHICS_CRAFT.md', 'LEARNING_LOOP.md', 'LESSONS_LEDGER.md', 'scripts/motion_trace.py',
+    'scripts/voice_tools.py', 'scripts/test_voice_tools.py', 'templates/hf_seam_helpers.js',
 ]
 
 
@@ -29,7 +30,7 @@ class TestVideoOS(unittest.TestCase):
 
     def test_skill_contract(self):
         s = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('version: 0.7.0', s)
+        self.assertIn('version: 0.8.0', s)
         for token in ('READ_ONLY_AUDIT', 'PILOT_PRODUCTION', 'NOT_VALIDATED',
                       'Marketing Brain', 'Design Intelligence OS', 'derechos',
                       'producción', 'publicar', 'presupuesto'):
@@ -70,7 +71,7 @@ class TestVideoOS(unittest.TestCase):
 
     def test_footage_editing_craft(self):
         f = (ROOT / 'FOOTAGE_EDITING_CRAFT.md').read_text(encoding='utf-8')
-        for token in ('NEEDS_HUMAN_VIEWING', 'COVERAGE_GAP', 'VFR', 'HDR', '14 LUFS',
+        for token in ('NEEDS_HUMAN_VIEWING', 'COVERAGE_GAP', 'VFR', 'HDR', '14 LUFS',  # ASCII-safe tokens (L-005)
                       'paper edit', 'room tone', 'Zonas seguras', 'footage_review.py'):
             with self.subTest(token=token):
                 self.assertIn(token, f)
@@ -108,6 +109,20 @@ class TestVideoOS(unittest.TestCase):
                 self.assertIn('- Regla:', e)
                 if 'ACTIVE' in head:
                     self.assertIn(head.split(' ')[0], ledger.split('\n---\n')[0], 'active rule missing from summary table')
+
+    def test_v08_tools_wired(self):
+        skill = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        mg = (ROOT / 'MOTION_GRAPHICS_CRAFT.md').read_text(encoding='utf-8')
+        fe = (ROOT / 'FOOTAGE_EDITING_CRAFT.md').read_text(encoding='utf-8')
+        seams = (ROOT / 'templates/hf_seam_helpers.js').read_text(encoding='utf-8')
+        for token in ('voice_tools.py', 'hf_seam_helpers.js', 'L-027', 'L-030'):
+            with self.subTest(token=token):
+                self.assertIn(token, skill)
+        self.assertIn('hf_seam_helpers.js', mg)
+        self.assertIn('voice_tools.py', fe)
+        for token in ('function makeSeams', 'ctcIn', 'ctcOutHard', 'F1 / 2'):
+            self.assertIn(token, seams)
+        ast.parse((ROOT / 'scripts/voice_tools.py').read_text(encoding='utf-8'))
 
     def test_privacy_and_experiment_guards(self):
         q = (ROOT / 'QUALITY_AND_RIGHTS.md').read_text(encoding='utf-8')

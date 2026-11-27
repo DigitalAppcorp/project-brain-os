@@ -32,7 +32,9 @@ Preguntar solo lo que no se pueda deducir; si el usuario no sabe, proponer un va
 - **Imprescindibles / prohibidos**: momentos, personas, marcas, datos privados.
 - **Música**: ¿tiene pista con licencia? Si no, `MUSIC_UNLICENSED`: no se inventa ni se usa música comercial.
 - **Subtítulos**: quemados, SRT o ambos; idioma.
+- **Voz**: si el usuario habla de "quitar silencios", la pieza lleva la voz del protagonista con jump cuts por palabra. Si un concepto la omite, confirmarlo antes de montar (L-019).
 - **Marca**: logo, tipografía, colores, cierre/CTA.
+- **Nombres propios y datos del cliente** (nombre del chef, dirección, platos): confirmar con el usuario ofreciendo primero la forma literal que se oyó en la transcripción, nunca un "parecido" (L-020). Guardarlos en el `project.md` del proyecto y no volver a preguntarlos.
 
 ## 2. Ingesta y triage técnico
 
@@ -47,6 +49,7 @@ Ejecutar `python -I scripts/footage_review.py <carpeta_o_archivos> --out <carpet
 | Audio mono en un canal | voz solo en L | `pan=mono|c0=c0` o duplicar a estéreo |
 | Sin audio / audio de cámara inútil | stream ausente o ruido | Planear música/room tone/VO |
 | Entrelazado | `field_order` ≠ progressive | `bwdif` |
+| **Suelo de ruido alto** (cocina, local, AGC del móvil) | `FLAT_DYNAMICS`: LRA < 5 LU y ningún silencio a −35 dB | Medir el suelo (p10) y cortar pausas con un umbral relativo (~p10 + 4 dB); confirmar las palabras con la transcripción; verificar con ida y vuelta (L-022, L-023) |
 
 Resolución del proyecto = destino, no la del clip más grande. Trabajar con proxies (720p) para revisión si el material es 4K largo; render final desde originales.
 
@@ -56,12 +59,19 @@ Un editor profesional **ve todo el material antes de cortar**. Para cada clip pr
 
 `clip | duración | contenido (qué pasa) | calidad imagen (foco, exposición, estabilidad, encuadre) | calidad audio (LUFS, ruido, clipping) | momentos ★ con TC in–out | utilizable como A-roll / B-roll / descarte | notas`
 
-- ★★★ = momento que puede sostener el video (gancho, remate, emoción, frase clave).
+- ★★★ = momento que puede sostener el video (gancho, remate, emoción, frase clave). Los ★★★ se recortan con un muestreo de ≥ 5 fps del rango; la tira de keyframes solo sirve para localizarlos (L-016).
 - ★★ = sirve para construir. ★ = cobertura/emergencia. ✗ = inutilizable (y por qué).
 - Para material hablado: transcripción → **paper edit** (seleccionar frases en texto, ordenarlas, luego cortar). Es el método más rápido y fiable para cabeza parlante, entrevistas y testimonios.
 - Detectar dónde **no hay** material: falta de B-roll para tapar un salto, falta de plano de reacción, falta de plano de cierre. Reportarlo antes de montar (`COVERAGE_GAP`).
 
 Plantilla: [templates/EDIT_LOG.md](templates/EDIT_LOG.md).
+
+**Voz con ruido (cocinas, locales, calle)** — usar [scripts/voice_tools.py](scripts/voice_tools.py):
+- `levels`: nivel por ventanas con el método validado (`asetnsamples` + `astats reset=1`; L-021). Nunca usar números de un medidor que no se haya probado con la fixture de encendido/apagado.
+- `jumpcut`: trozos de habla dentro de una frase, cortando valles más bajos que el suelo de ruido + ~4 dB (L-022).
+- `locate`: palabras sueltas sobre ruido, con ventanas de 3 s cada 0,5 s y su intersección; lo que solo oye una ventana se descarta (L-025).
+- `roundtrip`: retranscribe el audio cortado por bloques de ≥ 6 s y compara con el texto esperado (L-023). Las frases cortas aisladas → NEEDS_HUMAN_LISTENING.
+Transcripción local: whisper.cpp + `ggml-small` (ver TOOLS_AND_EVIDENCE). Los tiempos de inicio de whisper son buenos; los de final se alargan hasta la palabra siguiente, y en ruido puede inventar frases.
 
 ## 4. Estructura según el tipo de pieza
 
@@ -90,6 +100,7 @@ No hay plantilla universal; elegir el motor del video:
 - **Ritmo variable**: curva de energía, no metrónomo. Acelerar en información conocida, sostener en emoción/revelación.
 - **Velocidad**: rampas o cámara lenta solo si el material tiene fps suficiente (60/120 → 30); no ralentizar 30 fps sin interpolar y avisar.
 - **Transiciones**: el corte seco es la opción por defecto. Fundido = paso de tiempo o cierre. Transiciones decorativas (giros, zooms de plantilla) solo si el estilo lo pide explícitamente.
+- **Push-in / zoom animado** sobre material: `zoompan=z='1+k*on/N':d=1:s=<origen>` y escalar después; el w/h de `crop` no admite `t` (L-015).
 - **Estabilización**: `vidstabdetect`/`vidstabtransform` en tomas con temblor molesto; implica recorte (zoom ~5–10 %); no estabilizar movimiento intencional.
 
 ## 6. Sonido (la mitad del video)
@@ -136,6 +147,7 @@ Antes de entregar, pasar por esta lista con evidencia:
 - [ ] Ningún fotograma negro/verde/congelado no intencional (`blackdetect`, `freezedetect`)
 - [ ] Sincronía de audio en VFR comprobada en 3 puntos (`NEEDS_HUMAN_VIEWING` si es dudoso)
 - [ ] Loudness y true peak dentro de especificación
+- [ ] Voz cortada: ida y vuelta por bloques de ≥ 6 s con contexto; las frases aisladas, NEEDS_HUMAN_LISTENING (L-023)
 - [ ] Subtítulos: ortografía, sincronía, zonas seguras
 - [ ] Color igualado entre clips de la misma escena
 - [ ] Final: ¿termina con intención o simplemente se acaba el material?
