@@ -19,6 +19,7 @@ MODULES = [
     'FOOTAGE_EDITING_CRAFT.md', 'templates/EDIT_LOG.md', 'scripts/footage_review.py',
     'MOTION_GRAPHICS_CRAFT.md', 'LEARNING_LOOP.md', 'LESSONS_LEDGER.md', 'scripts/motion_trace.py',
     'scripts/voice_tools.py', 'scripts/test_voice_tools.py', 'templates/hf_seam_helpers.js', 'scripts/filmstrip.py', 'scripts/text_subject_check.py', 'scripts/hf_transform_lint.py',
+    'scripts/render_gated.py', 'scripts/test_render_gated.py',
 ]
 
 
@@ -123,6 +124,21 @@ class TestVideoOS(unittest.TestCase):
         for token in ('function makeSeams', 'ctcIn', 'ctcOutHard', 'F1 / 2'):
             self.assertIn(token, seams)
         ast.parse((ROOT / 'scripts/voice_tools.py').read_text(encoding='utf-8'))
+
+    def test_clause9_escalations_wired(self):       # L-043/L-046/L-048 -> bracket; L-038/L-050 -> render_gated
+        fe = (ROOT / 'FOOTAGE_EDITING_CRAFT.md').read_text(encoding='utf-8')
+        mg = (ROOT / 'MOTION_GRAPHICS_CRAFT.md').read_text(encoding='utf-8')
+        tools = (ROOT / 'TOOLS_AND_EVIDENCE.md').read_text(encoding='utf-8')
+        cons = (ROOT / 'LESSONS_LEDGER.md').read_text(encoding='utf-8').split('## Consolidación 2026-11-27')[1]
+        self.assertIn('voice_tools.py bracket', fe)
+        self.assertIn('render_gated.py', mg)
+        for token in ('bracket', 'render_gated.py'):
+            self.assertIn(token, tools)
+        self.assertNotIn('PENDIENTE', cons.split('## ')[0])
+        vt = (ROOT / 'scripts/voice_tools.py').read_text(encoding='utf-8')
+        self.assertIn('def bracket(', vt)
+        self.assertIn('"bracket"', vt)
+        ast.parse((ROOT / 'scripts/render_gated.py').read_text(encoding='utf-8'))
 
     def test_privacy_and_experiment_guards(self):
         q = (ROOT / 'QUALITY_AND_RIGHTS.md').read_text(encoding='utf-8')

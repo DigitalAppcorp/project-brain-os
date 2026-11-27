@@ -74,9 +74,14 @@ Plantilla: [templates/EDIT_LOG.md](templates/EDIT_LOG.md).
 - `jumpcut`: trozos de habla dentro de una frase, cortando valles más bajos que el suelo de ruido + ~4 dB (L-022).
 - `locate`: palabras sueltas sobre ruido, con ventanas de 3 s cada 0,5 s y su intersección; lo que solo oye una ventana se descarta (L-025).
 - Colas y conversaciones (L-046, L-048): el último tramo de voz se cierra en un final real (despedida, agradecimiento, respuesta acabada), nunca sobre la frase de otra persona; transcribir a las dos partes de la conversación y, cada vez que un tramo deja de ser el último, repetir la horquilla de su final.
-- Corte junto a una palabra (L-043): los tiempos por palabra de whisper pueden adelantarse ~0,4 s. Horquilla con ventanas de ≥ 6 s que terminan en candidatos cada ~0,1 s (la palabra está completa desde la primera ventana que la oye) y corte en el valle de nivel siguiente (10–40 ms).
+- `bracket` — corte junto a una palabra (L-043, L-046, L-048): los tiempos por palabra de whisper pueden adelantarse ~0,4 s, así que **nunca se corta con ellos**. Horquilla con ventanas de ≥ 6 s que terminan en candidatos cada ~0,1 s (la palabra está completa desde la primera ventana que la oye, confirmada por la siguiente) y corte en el valle de nivel siguiente (ventanas de 20 ms). Desde la cláusula 9 se hace con la herramienta, no a mano:
+  `python -I scripts/voice_tools.py bracket <clip> --word escribo --approx 99.6 [--from 99.7 --to 100.2 --anchor 93.0]` → JSON `{word, complete_at, cut_at, valley_dB, verdict}`.
+  - `--side end` (por defecto): final de la palabra; el valle solo puede mover el corte **después** de `complete_at`.
+  - `--side start`: inicio de la palabra (ventanas que empiezan en los candidatos y siguen después de la palabra); el valle solo mueve el corte **antes**. Sirve para quitar sílabas sueltas delante de una frase.
+  - `verdict`: `COMPLETE` (se vio el paso de no oírla a oírla), `BOUND_ONLY` (ya se oía en el primer candidato: el corte es seguro pero puede sobrar audio; ampliar `--from`) y `NOT_FOUND` (código de salida 2; revisar `--aliases` o el rango).
+  - Cada vez que un tramo deja de ser el último, se repite `bracket` en su final (L-048). La transcripción final con `roundtrip` sigue siendo la confirmación.
 - `roundtrip`: retranscribe el audio cortado por bloques de ≥ 6 s y compara con el texto esperado (L-023). Las frases cortas aisladas → NEEDS_HUMAN_LISTENING.
-Transcripción local: whisper.cpp + `ggml-small` (ver TOOLS_AND_EVIDENCE). Los tiempos de inicio de whisper son buenos; los de final se alargan hasta la palabra siguiente, y en ruido puede inventar frases.
+Transcripción local: whisper.cpp + `ggml-small` (ver TOOLS_AND_EVIDENCE). Los tiempos de inicio de whisper suelen ser buenos, salvo tras una pausa (L-043: "me" en 100,19 empezaba en 101,02; usar `bracket --side start`); los de final se alargan hasta la palabra siguiente, y en ruido puede inventar frases.
 
 ## 4. Estructura según el tipo de pieza
 
@@ -96,7 +101,7 @@ No hay plantilla universal; elegir el motor del video:
 ## 5. Oficio del corte (técnica)
 
 - **Entra tarde, sal temprano**: cortar el arranque (setup de la toma, "ok, grabando") y salir apenas la idea queda clara.
-- **Nunca cortar a mitad de palabra**; dejar 2–6 frames de aire antes/después de la sílaba según ritmo deseado. En cortes de diálogo, cortar en la consonante/pausa, no en la vocal sostenida.
+- **Nunca cortar a mitad de palabra**; dejar 2–6 frames de aire antes/después de la sílaba según ritmo deseado. En cortes de diálogo, cortar en la consonante/pausa, no en la vocal sostenida. El punto exacto junto a una palabra se fija con `voice_tools.py bracket` (§3), nunca con los tiempos por palabra de whisper (L-043).
 - **Micro-fundido de audio de 10–20 ms en cada corte** (`afade` o `acrossfade`) para evitar clics. Siempre.
 - **Room tone**: rellenar huecos con el ruido ambiente del mismo clip, nunca con silencio digital absoluto en material hablado.
 - **J/L cuts** para que el audio guíe y la imagen siga; especialmente al entrar a B-roll.

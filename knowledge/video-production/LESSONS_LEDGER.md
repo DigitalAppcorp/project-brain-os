@@ -57,6 +57,8 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 | L-053 | (USER) Para la voz en off de títulos este usuario quiere ElevenLabs (voz Roger, la masculina de PAZO; Eleven v4, idioma Español) y solo el texto del título: nunca "número uno, número dos" ni números en las fichas. La voz clonada local fue rechazada |
 | L-054 | Cuando se mezclan voces de distintas fuentes (directo y voz en off o IA), cada pieza se mide y se nivela a un objetivo común de diálogo antes de mezclar, y la voz en off entra DESPUÉS del compresor. Se verifica midiendo la sonoridad de cada frase en el máster |
 | L-055 | (USER) "Qué pedir" aprobado (v04): avance de los platos → nombre del menú en ficha + voz de título ElevenLabs nivelada → sonido real (chef, camarero) → cierre con pregunta. Formato de guía de platos reutilizable |
+| L-056 | El inicio de una palabra no se fija solo con whisper (al empezar una ventana reconstruye palabras cortas recortadas): `voice_tools.py bracket --side start` corta en el último hueco de silencio antes de la cota de whisper, y si no hay hueco no corta (`NO_QUIET_GAP`) |
+| L-057 | Un medidor declara y comprueba su ventana real: en `voice_tools.levels`, `--win` equivale hoy a `win × 16000 / fs` (el filtro corre antes del `-ar 16000`); corregir en un cambio aparte y revalidar |
 ---
 
 ### L-001 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
@@ -359,7 +361,7 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 - Evidencia: horquilla con ventanas largas que empiezan en 93,0 s: si acaba en 99,74 → no aparece la frase; en 99,80 → "yo no lo lo lo"; en 99,90 → "…yo no lo escribo". Valle de nivel siguiente: 99,97. Con el corte en 99,97 la transcripción final oye "Yo no lo escribo, me imagino las cosas y le empiezo a trabajar", y la ida y vuelta da 1,0 / 1,0 / 0,95.
 - Causa: confirmada. Whisper no da bien los finales de palabra ni los inicios tras una pausa, y además omite la última palabra si la ventana la corta.
 - Regla: para cortar junto a una palabra, primero la horquilla (ventanas de ≥ 6 s con contexto que terminan en candidatos cada ~0,1 s; la palabra está completa desde la primera ventana que la oye) y después el valle de nivel a 10–40 ms. Lo mismo para los inicios: la sílaba suelta en 13,54–13,62 que se oía como "acá" se quitó así. Si se repite el error, se convierte en el subcomando `voice_tools.py bracket` (cláusula 9).
-- Aplicado en: `cantuccio-reel/clientes/build_f.py` (cortes 98,62 | 99,97, 101,00 | 101,96, 102,80); FOOTAGE_EDITING_CRAFT §corte.
+- Aplicado en: `cantuccio-reel/clientes/build_f.py` (cortes 98,62 | 99,97, 101,00 | 101,96, 102,80); FOOTAGE_EDITING_CRAFT §corte. Escalada (cláusula 9, 2026-11-27): `scripts/voice_tools.py bracket`.
 
 ### L-044 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
 - Qué pasó: coloqué el rótulo "GAUDO", la primera frase y la tarjeta "Hecho en casa" hasta x≈1000–1020, usando mis cifras de memoria ("la columna de iconos ocupa x>800 en y 650–1450").
@@ -408,7 +410,7 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 - Evidencia: el log muestra "Check failed" y, a continuación, "render exit 0". Prueba con una copia en la que reintroduje el solape: `hyperframes check` devuelve el código 1 y escribe "Check failed". Tras corregirlo (subtítulo a y 482, 38 px), el `check` pasa y el render va encadenado con `&&`.
 - Causa: confirmada. Usé `;`, que no tiene en cuenta el código de salida. Es una recaída en L-038.
 - Regla: comprobación y render, siempre con `&&` (o comprobar "Check passed"); el render no se lanza en el mismo comando que algo que pueda fallar sin cortar la cadena. Si vuelve a pasar, crear un script `render_gated` (cláusula 9).
-- Aplicado en: `cantuccio-reel/que_pedir/` (cadena de render).
+- Aplicado en: `cantuccio-reel/que_pedir/` (cadena de render). Escalada (cláusula 9, 2026-11-27): `scripts/render_gated.py`.
 
 ### L-051 · 2026-11-27 · ACIERTO · UNIVERSAL · ACTIVE
 - Qué pasó: D "Qué pedir" estaba parado desde hacía tiempo por "faltan los nombres de los platos". Entre las 21 fotos HEIC del usuario, dos eran las páginas del menú impreso (142726 y 142741), con nombres, descripciones y precios.
@@ -471,10 +473,24 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 - Regla: guía de platos = nombres oficiales + voz de título nivelada + una frase real por plato cuando exista + cierre con pregunta al espectador; sin precios salvo que se pidan.
 - Aplicado en: `cantuccio-reel/project.md` (D = FINAL, v04).
 
+### L-056 · 2026-11-27 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: al validar `voice_tools.py bracket --side start` en el clip `20261122_163215` con "me" (empieza de verdad en 101,02, tras una pausa medida en L-043), la primera versión, que se fiaba solo de whisper, dio 101,20: las ventanas que empiezan en 101,1 y 101,2 seguían oyendo "Me imagino las cosas…". El corte habría comido ~0,18 s del arranque de la palabra.
+- Evidencia: transcripciones de las ventanas 100,6…101,3 → 107,3 (oye "Me" hasta 101,2; en 101,3, "Y te empiezo a trabajar"). Niveles en ventanas de 20 ms: pausa entre −18 y −26 dB hasta 101,01 y voz desde 101,02 (−9 dB). El "valle" que eligió la primera versión estaba a −11,9 dB, en plena voz.
+- Causa: confirmada. Al principio de una ventana, whisper reconstruye una palabra corta recortada a partir del contexto que viene después (el mismo sesgo que en L-048 hacía que no oyera "Vamos" al empezar la ventana, pero al revés). La horquilla de inicio por ASR solo da una cota superior.
+- Regla: el inicio de una palabra se fija por el hueco de silencio. `bracket --side start` usa el resultado de whisper como cota y corta en la última ventana por debajo del umbral de silencio (p10 + 35 % del rango p10–p90, como `jumpcut`) a ≤ 0,6 s antes de ella. Si no hay hueco, devuelve `NO_QUIET_GAP` y no corta. Con la versión corregida, la prueba real da `cut_at` 101,013 (−18,2 dB, umbral −16,8 dB), justo antes del arranque medido (101,02).
+- Aplicado en: `scripts/voice_tools.py` (`bracket`), fixtures `test_start_side_asr_fill_in_is_corrected_by_levels` (whisper solo → 101,20, falla; con el hueco → 101,01, pasa) y `test_start_side_without_quiet_gap_refuses_to_cut`; FOOTAGE_EDITING_CRAFT §3.
+
+### L-057 · 2026-11-27 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: al revisar los niveles de `bracket`, `voice_tools.levels(clip, 0.02, …)` devolvió ventanas separadas ~6,7 ms, no 20 ms.
+- Evidencia: el clip `20261122_163215` tiene audio a 48 000 Hz (ffprobe). `asetnsamples=n=320` (0,02 × 16 000) a 48 kHz son 6,7 ms; los `pts_time` lo confirman (100,50, 100,51, 100,51, 100,52…).
+- Causa: confirmada. En `ffmpeg … -af … -ar 16000`, el filtro corre a la frecuencia del origen y el remuestreo a 16 kHz llega después, así que `n` se calcula para 16 kHz pero se aplica a 44,1 o 48 kHz. Las marcas de tiempo son correctas; lo que cambia es el tamaño de la ventana (y, con él, el ruido de cada medida). Las fixtures de `test_voice_tools.py` pasan igual porque son a 44,1 kHz y miden rangos, no tamaños de ventana.
+- Regla: un medidor declara y comprueba su ventana real. Mientras no se corrija, `--win` de `levels`, `jumpcut` y `bracket` equivale a `win × 16000 / fs`. La corrección (remuestrear con `aresample=16000` antes de `asetnsamples` y volver a validar las fixtures y el umbral de `jumpcut`, L-021/L-022) va en un cambio aparte, porque mueve números ya validados.
+- Aplicado en: solo documental (TOOLS_AND_EVIDENCE, límite conocido de `voice_tools.py`); corrección pendiente como tarea propia.
+
 ## Consolidación 2026-11-27 (cláusula 10, L-041..L-055)
 - **Duplicados con la misma causa:**
-  - L-043 + L-046 + L-048: límites de corte y colas fijados con tiempos por palabra de whisper. Se mantienen separadas por su ámbito (corte / cola / conversación), pero el error se repitió → **cláusula 9: escalar a herramienta** `voice_tools.py bracket` (busca el final o el inicio de una palabra con ventanas de horquilla y el valle de nivel). PENDIENTE.
-  - L-038 + L-050: render lanzado tras una comprobación fallida, dos veces → **cláusula 9: escalar** a un script `render_gated` (`check` → `render` solo si "Check passed" y código 0 → conteo de fotogramas). PENDIENTE.
+  - L-043 + L-046 + L-048: límites de corte y colas fijados con tiempos por palabra de whisper. Se mantienen separadas por su ámbito (corte / cola / conversación), pero el error se repitió → **cláusula 9: escalar a herramienta** `voice_tools.py bracket` (busca el final o el inicio de una palabra con ventanas de horquilla y el valle de nivel). **HECHO 2026-11-27:** [scripts/voice_tools.py](scripts/voice_tools.py) `bracket --side end|start`, con fixtures en [scripts/test_voice_tools.py](scripts/test_voice_tools.py) (clase `Bracket`, transcriptor simulado) y caso real reproducido ("escribo": completo desde 99,90, corte 99,97). Al validarlo apareció L-056.
+  - L-038 + L-050: render lanzado tras una comprobación fallida, dos veces → **cláusula 9: escalar** a un script `render_gated` (`check` → `render` solo si "Check passed" y código 0 → conteo de fotogramas). **HECHO 2026-11-27:** [scripts/render_gated.py](scripts/render_gated.py), con [scripts/test_render_gated.py](scripts/test_render_gated.py) (subprocesos simulados) y prueba real (composición rota → código 1 sin render; composición buena → 60/60 fotogramas).
 - **HYPOTHESIS revisadas:** L-052 → RETIRED (refutada por el usuario, la reemplaza L-053). L-011 sigue en HYPOTHESIS (sin datos nuevos).
 - **Enlaces:** L-046, L-048, L-051, L-054 enlazadas desde FOOTAGE_EDITING_CRAFT; L-050 desde MOTION_GRAPHICS_CRAFT; L-053 desde TOOLS_AND_EVIDENCE.
 
