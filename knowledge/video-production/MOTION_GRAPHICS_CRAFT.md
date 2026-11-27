@@ -44,7 +44,7 @@ Elegir por la tarea, nunca por costumbre.
 
 Siempre: los overlays se renderizan por separado, se verifican con `ffprobe` y después se componen sobre el material.
 
-**Pipeline probado para piezas de cliente (Cantuccio v05):** montaje (cortes + voz) → exportar la línea de tiempo palabra por palabra a JSON → composición HyperFrames que lee esos datos (títulos ligados al plano, subtítulos al sonido; L-024) → `hyperframes check` sin avisos de zona segura TikTok/Reels/Shorts → render `--format webm` con alfa → `overlay` con `setpts=N/(fps*TB)` en la base y en la capa (L-030) → medición de cada corte. Retícula: una sola por pieza; en 9:16, alineada a la izquierda en x≈120 dentro de la columna segura (la columna de iconos de TikTok ocupa x>800 en la franja y=650–1450). Lo centrado, solo en paneles de ancho completo y centrado de verdad (L-032, confirmada con la v03 aprobada).
+**Pipeline probado para piezas de cliente (Cantuccio v05):** montaje (cortes + voz) → exportar la línea de tiempo palabra por palabra a JSON → composición HyperFrames que lee esos datos (títulos ligados al plano, subtítulos al sonido; L-024) → `hyperframes check` sin avisos de zona segura TikTok/Reels/Shorts → render `--format webm` con alfa → `overlay` con `setpts=N/(fps*TB)` en la base y en la capa (L-030) → medición de cada corte. Retícula: una sola por pieza; en 9:16, alineada a la izquierda en x≈120 dentro de la columna segura (zona común medida por `hyperframes check`: x 120–888, y 288–1248, y x ≤ 780 por debajo de y 840; L-044). Lo centrado, solo en paneles de ancho completo y centrado de verdad (L-032, confirmada con la v03 aprobada).
 
 **Regla de entrega (L-027):** una pieza de cliente con motion graphics no se entrega hecha con `drawtext`. `drawtext` sirve para prototipos de tiempos. La capa entregable se construye con un sistema visual definido (paleta de la marca real, tipografías con licencia, retícula y zonas seguras, un vocabulario de 3–5 animaciones con easing) en HyperFrames/GSAP, se renderiza con alfa y se compone sobre el montaje.
 
@@ -106,6 +106,7 @@ Blur en cortes Z: 10 px para texto y 18–20 px para superficies a pantalla comp
 ## 5. Composición y gusto
 
 - **El texto nunca tapa al sujeto** (L-036). Por cada plano: anotar la caja del sujeto sobre un fotograma con retícula y colocar los gráficos en el espacio libre (HUD compacto que se acomoda arriba o abajo; si no hay hueco, reencuadrar desde el 4K). Las veladuras son placas suaves solo detrás del texto, nunca media pantalla oscurecida. Verificarlo con `scripts/text_subject_check.py` (≤ 3 % del sujeto tapado).
+- **Sujeto que se mueve** (L-045): cajas por tramos de su recorrido, no la unión; una placa nunca más ancha que su texto (un texto alineado a la derecha lleva la placa anclada a la derecha).
 - **Poco hueco entre el sujeto y la zona segura** (L-041): compactar (una línea, placa ceñida, ancho menor) antes que invadir cualquiera de los dos.
 - **Premium significa restar.** El presupuesto de contenedores (tarjetas, bordes, sombras, brillos) es 0 por defecto; cada uno debe ganarse su lugar.
 - Una floritura principal por beat. Revelar en orden de lectura o de importancia. El esqueleto por defecto es construir → asentar → **sostener**: en el sostén es donde se registra el mensaje.

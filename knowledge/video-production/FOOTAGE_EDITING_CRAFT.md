@@ -71,6 +71,7 @@ Plantilla: [templates/EDIT_LOG.md](templates/EDIT_LOG.md).
 - `levels`: nivel por ventanas con el método validado (`asetnsamples` + `astats reset=1`; L-021). Nunca usar números de un medidor que no se haya probado con la fixture de encendido/apagado.
 - `jumpcut`: trozos de habla dentro de una frase, cortando valles más bajos que el suelo de ruido + ~4 dB (L-022).
 - `locate`: palabras sueltas sobre ruido, con ventanas de 3 s cada 0,5 s y su intersección; lo que solo oye una ventana se descarta (L-025).
+- Corte junto a una palabra (L-043): los tiempos por palabra de whisper pueden adelantarse ~0,4 s. Horquilla con ventanas de ≥ 6 s que terminan en candidatos cada ~0,1 s (la palabra está completa desde la primera ventana que la oye) y corte en el valle de nivel siguiente (10–40 ms).
 - `roundtrip`: retranscribe el audio cortado por bloques de ≥ 6 s y compara con el texto esperado (L-023). Las frases cortas aisladas → NEEDS_HUMAN_LISTENING.
 Transcripción local: whisper.cpp + `ggml-small` (ver TOOLS_AND_EVIDENCE). Los tiempos de inicio de whisper son buenos; los de final se alargan hasta la palabra siguiente, y en ruido puede inventar frases.
 

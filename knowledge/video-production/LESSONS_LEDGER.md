@@ -45,6 +45,13 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 | L-040 | (escalada de L-009) Ningún `transform` en el CSS de elementos que GSAP anima; en especial, nunca escala 0 combinada con otra función. Comprobar con `scripts/hf_transform_lint.py` (el lint de HyperFrames no ve los elementos creados por JS) |
 | L-041 | Medir texto contra sujeto también detecta las placas y los márgenes que el ojo no ve; si entre el sujeto y la zona segura queda poco hueco, compactar (una línea, placa ceñida) en vez de invadir uno de los dos |
 | L-042 | (USER) Estructura pregunta → respuesta con la voz real (gancho con la pregunta, el sujeto responde, el texto se "corrige" en pantalla) aprobada para este cliente |
+| L-043 | Los tiempos por palabra de whisper pueden adelantarse ~0,4 s: el punto de corte de una palabra se fija por horquilla (ventanas largas que terminan en candidatos sucesivos; la palabra existe desde la primera ventana que la oye) y se corta en el valle de nivel siguiente; la transcripción final lo confirma |
+| L-044 | Zona segura común 9:16 (la que mide `hyperframes check`): x 120–888, y 288–1248, y x ≤ 780 por debajo de y 840. Componer con esas cifras, no con estimaciones |
+| L-045 | Sujeto en movimiento: anotar cajas por tramos (dónde está de verdad en cada parte del plano), no la unión de todo el recorrido; y la placa de un texto alineado a la derecha se ciñe al texto (anclada a la derecha), no al ancho de la columna |
+| L-046 | El último tramo de voz no termina hasta comprobar qué contiene su cola: nunca cerrar sobre media frase de otra persona. En material de conversación se transcriben las dos partes, no solo al protagonista |
+| L-047 | (USER) Al usuario le importa la información dada de forma conversacional (pregunta de un comensal → respuesta natural del chef) más que la información de anuncio; buscarla en el material y estructurarla como pregunta → respuesta (amplía L-042) |
+| L-048 | (USER, regla del usuario) Una conversación nunca se corta a medias: el último tramo termina en un cierre real (una despedida, un agradecimiento, una respuesta acabada) y, si en medio hay material inservible, se salta con un corte hasta ese cierre. Comprobar con horquilla el final de cada tramo que no es el último: la cola del último tramo ya no tapa los finales recortados |
+| L-049 | (USER) Retrato del cliente con su propia voz + conversación real con comensales cerrada en un final natural ("Casado con la cocina" v03, aprobada): formato que repetir con otros protagonistas |
 ---
 
 ### L-001 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
@@ -341,3 +348,53 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 - Causa: aprobación explícita; sin datos de audiencia (AUDIENCE_UNKNOWN).
 - Regla: cuando el material tiene una frase con postura u opinión ("una auténtica carbonara no lleva crema"), construir la pieza como pregunta → respuesta: la pregunta en el gancho y la respuesta en la voz real, con un gesto gráfico sobre el subtítulo (tachar o corregir) en lugar de añadir más gráficos.
 - Aplicado en: `cantuccio-reel/project.md` (E = FINAL).
+
+### L-043 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: en "Casado con la cocina" v01 corté "yo no lo escribo" en 99,74 s, fiándome de los tiempos por palabra de whisper (`escribo` en 99,60). La transcripción del audio final (L-037) no oía la frase: el corte se comía el final de "escribo". En la misma frase, "me" figuraba en 100,19 y empezaba de verdad en 101,02, tras una pausa medida.
+- Evidencia: horquilla con ventanas largas que empiezan en 93,0 s: si acaba en 99,74 → no aparece la frase; en 99,80 → "yo no lo lo lo"; en 99,90 → "…yo no lo escribo". Valle de nivel siguiente: 99,97. Con el corte en 99,97 la transcripción final oye "Yo no lo escribo, me imagino las cosas y le empiezo a trabajar", y la ida y vuelta da 1,0 / 1,0 / 0,95.
+- Causa: confirmada. Whisper no da bien los finales de palabra ni los inicios tras una pausa, y además omite la última palabra si la ventana la corta.
+- Regla: para cortar junto a una palabra, primero la horquilla (ventanas de ≥ 6 s con contexto que terminan en candidatos cada ~0,1 s; la palabra está completa desde la primera ventana que la oye) y después el valle de nivel a 10–40 ms. Lo mismo para los inicios: la sílaba suelta en 13,54–13,62 que se oía como "acá" se quitó así. Si se repite el error, se convierte en el subcomando `voice_tools.py bracket` (cláusula 9).
+- Aplicado en: `cantuccio-reel/clientes/build_f.py` (cortes 98,62 | 99,97, 101,00 | 101,96, 102,80); FOOTAGE_EDITING_CRAFT §corte.
+
+### L-044 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: coloqué el rótulo "GAUDO", la primera frase y la tarjeta "Hecho en casa" hasta x≈1000–1020, usando mis cifras de memoria ("la columna de iconos ocupa x>800 en y 650–1450").
+- Evidencia: primer `hyperframes check`: 8 avisos `outside_safe_zone` (borde derecho de TikTok, Reels y Shorts). El paquete documenta la zona común: x 120–888, y 288–1248, y x ≤ 780 por debajo de y 840. Tras recolocar (rótulo alineado a la derecha en 560–880, tarjeta en 620–888, primera frase en 296), solo queda el aviso de la salida intencionada del gancho.
+- Causa: confirmada. Mi cifra describía solo la columna de iconos de TikTok; el borde derecho de Shorts empieza antes (≈888) en toda la altura.
+- Regla: diseñar sobre la rejilla de la zona común medida (x 120–888, y 288–1248, x ≤ 780 bajo y 840); cualquier texto a la derecha va alineado a x=888.
+- Aplicado en: MOTION_GRAPHICS_CRAFT (pipeline probado); `cantuccio-reel/clientes/mg/index.html`.
+
+### L-045 · 2026-11-26 · ACIERTO · UNIVERSAL · ACTIVE
+- Qué pasó: `text_subject_check.py` dio FAIL (8,4 %) para la frase sobre el primer plano del chef. A ojo, el texto no tocaba la cabeza.
+- Evidencia: el canal alfa mostró que lo que solapaba era la placa: el texto estaba alineado a la derecha, pero la placa ocupaba toda la columna, con su degradado más oscuro a la izquierda, sobre la cabeza. Además, la caja era la unión del recorrido de la cabeza. Con cajas por tramos (126–137, 137–171), placa ceñida y anclada a la derecha y la frase subida a y 296: 0,0 % y 0,6 %. Resultado final: 24/24 PASS, peor caso 2,9 %.
+- Causa: confirmada por el canal alfa.
+- Regla: para sujetos que se mueven, una caja por tramo de su recorrido; una placa nunca más ancha que su texto; ante un FAIL que no se ve a ojo, mirar el alfa antes de mover nada.
+- Aplicado en: `cantuccio-reel/clientes/mg/scenes.json` e `index.html`; MOTION_GRAPHICS_CRAFT §5.
+
+### L-046 · 2026-11-27 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: "Casado con la cocina" v01 cerraba con el tramo 14,50–18,45 del clip `163454`, y el panel final cortaba a la comensal a mitad de "¿De los raviolis, qué tiene?". El usuario: "el outro final justo se corta cuando la comensal pregunta riabiolis de que tiene, alli el chef da infomacion muy valiosa que sale natural".
+- Evidencia: la horquilla (L-043) muestra que "…todos los hacemos nosotros" ya está completo en 17,10; los tiempos por palabra que usé ponían "nosotros" en 18,0. La voz de la comensal (17,1–18,5) es tan baja que whisper no la transcribe, así que la ida y vuelta no podía detectarlo.
+- Causa: confirmada. Dos fallos: (1) fijé el final del tramo con tiempos por palabra sin horquilla; (2) solo revisé las frases del chef y no lo que se dice alrededor.
+- Regla: antes de cerrar un tramo, transcribir y escuchar la cola, con horquilla para el final de la última palabra; en conversaciones, transcribir las dos partes y marcar las intervenciones de otras personas; nunca terminar sobre la frase de otra persona.
+- Aplicado en: `cantuccio-reel/clientes/build_f2.py` (cierre en 17,10 y la conversación como tramos nuevos).
+
+### L-047 · 2026-11-27 · ACIERTO · USER · ACTIVE
+- Qué pasó: el usuario vio "Casado con la cocina" v01: "Waoooo, quede muy impresionado… pienso que este video esta muy bueno". Pidió alargarlo con la conversación: "es informacion pero dada de manera conversacional".
+- Evidencia: citas del usuario. La v02 suma la pregunta de la comensal → "Tenemos ravioli en el menú: de langosta, de espinaca y un tortelloni de pumpkin" → "el de espinaca está relleno de queso, el de pumpkin lleva calabaza y queso". Medidas: 30,7 s, ida y vuelta 1,0 en 5/5 bloques, sujeto 37/37 PASS (máx. 2,9 %), −14,0 LUFS.
+- Causa: aprobación explícita del retrato con voz propia y de la información conversacional; sin datos de audiencia (AUDIENCE_UNKNOWN).
+- Regla: en material con clientes, buscar las preguntas reales de los comensales y montarlas como pregunta → respuesta. A la persona que pregunta se le da un rótulo de quién habla ("Pregunta una comensal") y su pregunta se mantiene en pantalla mientras empieza la respuesta. Se dejan fuera los planes futuros o las palabras que no se entienden (L-020), aunque suenen bien.
+- Aplicado en: `cantuccio-reel/clientes/mg2/index.html`.
+
+### L-048 · 2026-11-27 · ERROR · USER · ACTIVE
+- Qué pasó: la v02 de "Casado con la cocina" acababa en "…lleva calabaza y queso" mientras el chef seguía hablando. El usuario: "No cortes la conversasion sin dejarla terminada no la dejes inconclusa […] si la vas cortar que sea en un momento donde no se quede a medias."
+- Evidencia: lo que sigue (38–101 s) se entiende mal o es un desliz (la espinaca olvidada); la conversación termina en 103,78–104,42 con "Vamos, muchas gracias" y el chef inclinando la cabeza con las manos juntas. La v03 salta hasta ahí con un corte. Al moverlo, la transcripción del audio final mostró que el tramo anterior perdía "y queso" (completo solo desde 38,47, y había cortado en 38,34). En la v02 no se notaba porque el último tramo lleva cola de audio. Corregido a 38,62, en el valle. v03: 32,4 s, ida y vuelta 1,0 en 4/5 bloques y 0,9 en la unión ("Vamos" está en el audio, a −13 dB, pero whisper no lo oye al empezar la ventana), sujeto 39/39 PASS, −14,0 LUFS.
+- Causa: confirmada. Cerré la pieza en el final de la información y no en el final de la conversación. Además, el final real de la palabra estaba tapado por la cola del último tramo.
+- Regla: en material de conversación, el corte final cae en un cierre real (despedida, agradecimiento o respuesta terminada), aunque haya que saltar con un corte el material intermedio. Cada vez que un tramo deja de ser el último, repetir la horquilla de su final (L-043).
+- Aplicado en: `cantuccio-reel/clientes/build_f3.py`, `mg3/`.
+
+### L-049 · 2026-11-27 · ACIERTO · USER · ACTIVE
+- Qué pasó: el usuario aprobó "Casado con la cocina" v03 (32,4 s): retrato del Chef Gaudo con su propia voz → hecho en casa → pregunta de la comensal → menú de raviolis y rellenos → "Vamos, muchas gracias" → cierre de marca con el horario.
+- Evidencia: cita del usuario: "Aprobada". Antes, sobre la v01: "Waoooo, quede muy impresionado". Medidas de la v03: sujeto 39/39 PASS (máx. 2,9 %), −14,0 LUFS / −1,0 dBTP, ida y vuelta 1,0 en 4/5 bloques. Los puntos marcados NEEDS_HUMAN_LISTENING no recibieron objeciones.
+- Causa: aprobación explícita; sin datos de audiencia (AUDIENCE_UNKNOWN).
+- Regla: para piezas de persona, usar la estructura voz propia → prueba visual → pregunta real de un cliente → respuesta natural → cierre real de la conversación → panel de marca. Aplicar L-043 (horquilla), L-046 y L-048 (colas y cierres) en cada tramo.
+- Aplicado en: `cantuccio-reel/project.md` (F = FINAL, v03).
+
