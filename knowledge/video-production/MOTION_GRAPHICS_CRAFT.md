@@ -106,6 +106,7 @@ Blur en cortes Z: 10 px para texto y 18–20 px para superficies a pantalla comp
 ## 5. Composición y gusto
 
 - **El texto nunca tapa al sujeto** (L-036). Por cada plano: anotar la caja del sujeto sobre un fotograma con retícula y colocar los gráficos en el espacio libre (HUD compacto que se acomoda arriba o abajo; si no hay hueco, reencuadrar desde el 4K). Las veladuras son placas suaves solo detrás del texto, nunca media pantalla oscurecida. Verificarlo con `scripts/text_subject_check.py` (≤ 3 % del sujeto tapado).
+- **Poco hueco entre el sujeto y la zona segura** (L-041): compactar (una línea, placa ceñida, ancho menor) antes que invadir cualquiera de los dos.
 - **Premium significa restar.** El presupuesto de contenedores (tarjetas, bordes, sombras, brillos) es 0 por defecto; cada uno debe ganarse su lugar.
 - Una floritura principal por beat. Revelar en orden de lectura o de importancia. El esqueleto por defecto es construir → asentar → **sostener**: en el sostén es donde se registra el mensaje.
 - El movimiento refuerza la jerarquía del fotograma final. Los efectos nunca compensan un layout débil: primero se arregla la composición.
@@ -144,6 +145,7 @@ Un render de motion graphics no está terminado hasta pasar estas pruebas con ev
    - Velocidad de salida ≈ velocidad de entrada (ratio entre 0,8 y 1,25).
    - Dirección coherente con el ledger.
 3b. **Cortes en GSAP/HyperFrames** (L-029): cambios de visibilidad a medio fotograma del corte; cero solapamiento.
+3g. **Transforms que GSAP puede controlar** (L-040): `python -I scripts/hf_transform_lint.py index.html` sin FAIL; nada de `transform` en el CSS de lo que se anima.
 3f. **Sujeto libre** (L-036): `python -I scripts/text_subject_check.py overlay.webm --scenes scenes.json` sin FAIL.
 3d. **Visibilidad con `set` explícitos**, nunca solo dentro de `fromTo` (L-034).
 3e. **Montaje base sin cambios de parámetros** antes de componer (`ffmpeg -i base -f null -` sin "parameters changed"); congelados con `tpad` (L-035).

@@ -18,7 +18,7 @@ MODULES = [
     'templates/EDITORIAL_WORKED_EXAMPLE.md', 'scripts/test_editorial_preflight.py',
     'FOOTAGE_EDITING_CRAFT.md', 'templates/EDIT_LOG.md', 'scripts/footage_review.py',
     'MOTION_GRAPHICS_CRAFT.md', 'LEARNING_LOOP.md', 'LESSONS_LEDGER.md', 'scripts/motion_trace.py',
-    'scripts/voice_tools.py', 'scripts/test_voice_tools.py', 'templates/hf_seam_helpers.js', 'scripts/filmstrip.py', 'scripts/text_subject_check.py',
+    'scripts/voice_tools.py', 'scripts/test_voice_tools.py', 'templates/hf_seam_helpers.js', 'scripts/filmstrip.py', 'scripts/text_subject_check.py', 'scripts/hf_transform_lint.py',
 ]
 
 

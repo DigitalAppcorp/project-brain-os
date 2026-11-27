@@ -42,6 +42,9 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 | L-037 | Antes de usar el sonido de un clip (aunque sea ambiente), transcribirlo: "uno dos / probando / prueba / test" marca una prueba o claqueta → EXCLUIR imagen y audio. Los clips cortos de objetos neutros (vasos, paredes) son sospechosos de ser pruebas |
 | L-038 | Una cadena de producción se detiene si falla un paso: comprobar el éxito del render (y la versión y duración del artefacto) antes de medir o componer; nunca medir sobre un artefacto viejo |
 | L-039 | (USER) "Día de apertura" v03 aprobada: reloj HUD compacto que se acomoda según el sujeto, retícula izquierda, rebobinado y ambiente real son base válida para este cliente |
+| L-040 | (escalada de L-009) Ningún `transform` en el CSS de elementos que GSAP anima; en especial, nunca escala 0 combinada con otra función. Comprobar con `scripts/hf_transform_lint.py` (el lint de HyperFrames no ve los elementos creados por JS) |
+| L-041 | Medir texto contra sujeto también detecta las placas y los márgenes que el ojo no ve; si entre el sujeto y la zona segura queda poco hueco, compactar (una línea, placa ceñida) en vez de invadir uno de los dos |
+| L-042 | (USER) Estructura pregunta → respuesta con la voz real (gancho con la pregunta, el sujeto responde, el texto se "corrige" en pantalla) aprobada para este cliente |
 ---
 
 ### L-001 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
@@ -317,3 +320,24 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 - Causa: aprobación explícita tras corregir L-036 y L-037; todavía sin datos de audiencia (AUDIENCE_UNKNOWN).
 - Regla: para Cantuccio, conservar como base el sistema de la v03 (HUD de reloj, rebobinado, ambiente real que crece, cierre del chef y polaroid del equipo), con las comprobaciones `text_subject_check.py` y la transcripción del ambiente.
 - Aplicado en: `cantuccio-reel/project.md` (v03 = FINAL).
+
+### L-040 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: en "Servicio en mesa" v01, la línea roja que tacha "crema" (el chiste central) no aparecía. El CSS tenía `transform: scaleX(0) rotate(-4deg)` y GSAP animaba `scaleX`.
+- Evidencia: recortes de los fotogramas 372–396 sin la línea. Tras quitar el transform del CSS y usar `gsap.set(scaleX:0, rotation:-4)`, el fotograma 392 muestra "crema," tachado. `hyperframes check` no lo marcó porque el elemento se crea desde una cadena de JS.
+- Causa: confirmada. Una escala 0 combinada con una rotación da una matriz degenerada que GSAP no puede descomponer. Es la segunda vez (L-009) que rompo la regla de que GSAP controla todo el transform.
+- Regla: no poner `transform` en el CSS de lo que anima GSAP; fijarlo con `gsap.set`. Como el error se repitió (cláusula 9), se crea `scripts/hf_transform_lint.py`, validado con una fixture mala (FAIL) y otra buena (PASS); las tres composiciones de Cantuccio dan PASS.
+- Aplicado en: `scripts/hf_transform_lint.py`; MOTION_GRAPHICS_CRAFT §7.
+
+### L-041 · 2026-11-26 · ACIERTO · UNIVERSAL · ACTIVE
+- Qué pasó: en "Servicio en mesa", `text_subject_check.py` marcó 3 solapes que en las hojas de fotogramas no se veían: la placa del gancho sobre la sartén (5,5 %), la placa del subtítulo sobre la cabeza del camarero (8,9 %) y la tercera línea del subtítulo sobre la pareja (5,9 %).
+- Evidencia: primera medición con 3 FAIL; tras ceñir las placas, pasar el gancho a una línea y estrechar el subtítulo a dos líneas, 9/9 PASS (0,0 %) y 0 avisos de zona segura.
+- Causa: confirmada por la comparación. El hueco libre entre el sujeto (la sartén, hasta y=1130) y el borde inferior seguro (≈1250) era de unos 120 px.
+- Regla: con poco hueco, compactar (una línea, placa ceñida, ancho menor) antes que invadir el sujeto o la zona segura; medir siempre con la herramienta, no a ojo.
+- Aplicado en: `cantuccio-reel/servicio/mg/index.html`; MOTION_GRAPHICS_CRAFT §5.
+
+### L-042 · 2026-11-26 · ACIERTO · USER · ACTIVE
+- Qué pasó: el usuario revisó "Servicio en mesa" v01 ("¿Carbonara con crema?" → la respuesta del camarero con "crema" tachado → "¡Provecho!" → cierre de marca).
+- Evidencia: cita del usuario: "listo, terminado, el siguiente." Medidas: sujeto 9/9 al 0,0 %, 0 avisos de zona segura y −14,0 LUFS. El "¿Permiso?" marcado NEEDS_HUMAN_LISTENING no recibió objeciones.
+- Causa: aprobación explícita; sin datos de audiencia (AUDIENCE_UNKNOWN).
+- Regla: cuando el material tiene una frase con postura u opinión ("una auténtica carbonara no lleva crema"), construir la pieza como pregunta → respuesta: la pregunta en el gancho y la respuesta en la voz real, con un gesto gráfico sobre el subtítulo (tachar o corregir) en lugar de añadir más gráficos.
+- Aplicado en: `cantuccio-reel/project.md` (E = FINAL).

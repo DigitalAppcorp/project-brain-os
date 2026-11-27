@@ -38,6 +38,7 @@ Estas fuentes validan características y obligaciones generales, **no** los prec
 - `voice_tools.py`: `levels`/`jumpcut` validados con fixtures (rango 50,5 dB frente a 0,1 dB; 4 ráfagas sobre ruido rosa, error < 20 ms; clip real = trozos de la v04). `locate` y `roundtrip` validados en Cantuccio (positivo y negativo).
 - HyperFrames 0.9.100 `check`: detecta zonas seguras de TikTok/Reels/Shorts por elemento y tiempo. La columna de iconos de TikTok invade x>800 en y≈650–1450.
 - `text_subject_check.py`: mide, sobre la capa gráfica renderizada (alfa), qué porcentaje de la caja anotada del sujeto queda tapado. Validado 2026-11-26: "Día de apertura" v01 FAIL (63,4 %) frente a v02 PASS (0,9 %). Las cajas de sujeto son anotaciones humanas; no detecta sujetos.
+- `hf_transform_lint.py`: detecta en el CSS/JS de una composición los `transform` que GSAP no puede descomponer (escala 0 + otra función). Validado 2026-11-26 con una fixture mala (FAIL) y otra buena (PASS).
 - Blender: instalar y ejecutar prueba original cuando se decida la ruta B; no marcar PASS antes.
 - Escenas humanas: prueba real de grabación/consentimiento antes de afirmar credibilidad.
 - Demo de producto: captura real y permisos verificados; ninguna captura ilustrativa debe venderse como producto.
