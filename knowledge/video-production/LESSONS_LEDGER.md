@@ -59,6 +59,7 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 | L-055 | (USER) "Qué pedir" aprobado (v04): avance de los platos → nombre del menú en ficha + voz de título ElevenLabs nivelada → sonido real (chef, camarero) → cierre con pregunta. Formato de guía de platos reutilizable |
 | L-056 | El inicio de una palabra no se fija solo con whisper (al empezar una ventana reconstruye palabras cortas recortadas): `voice_tools.py bracket --side start` corta en el último hueco de silencio antes de la cota de whisper, y si no hay hueco no corta (`NO_QUIET_GAP`) |
 | L-057 | Un medidor declara y comprueba su ventana real: en `voice_tools.levels`, `--win` equivale hoy a `win × 16000 / fs` (el filtro corre antes del `-ar 16000`); corregir en un cambio aparte y revalidar |
+| L-058 | (USER) Para clientes que graban material nuevo, la "serie" es un MÉTODO, no una plantilla de diseño: se repiten la guía de grabación, la ingesta automática, las verificaciones y la identidad de marca; la estructura y el diseño nacen de cada material. Las marcas automáticas por palabra clave se contrastan con el contexto |
 ---
 
 ### L-001 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
@@ -493,4 +494,16 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
   - L-038 + L-050: render lanzado tras una comprobación fallida, dos veces → **cláusula 9: escalar** a un script `render_gated` (`check` → `render` solo si "Check passed" y código 0 → conteo de fotogramas). **HECHO 2026-11-27:** [scripts/render_gated.py](scripts/render_gated.py), con [scripts/test_render_gated.py](scripts/test_render_gated.py) (subprocesos simulados) y prueba real (composición rota → código 1 sin render; composición buena → 60/60 fotogramas).
 - **HYPOTHESIS revisadas:** L-052 → RETIRED (refutada por el usuario, la reemplaza L-053). L-011 sigue en HYPOTHESIS (sin datos nuevos).
 - **Enlaces:** L-046, L-048, L-051, L-054 enlazadas desde FOOTAGE_EDITING_CRAFT; L-050 desde MOTION_GRAPHICS_CRAFT; L-053 desde TOOLS_AND_EVIDENCE.
+
+### L-058 · 2026-11-27 · ACIERTO · USER · ACTIVE
+- Qué pasó: al empezar G ("plantilla de serie"), propuse tres formatos fijos. El usuario corrigió el enfoque: "no pienso repetir la misma linea de diseño, solamente la metodologia ya que la creatividad sera diferente depende de los recursos que saque grabando en el retaurante".
+- Evidencia:
+  - Entregados `cantuccio-reel/METODO.md` (la ruta del cliente) y `tools/ingest_shoot.py`.
+  - Llevados a la habilidad como `SHOOT_TO_APPROVAL.md` y `scripts/ingest_shoot.py`.
+  - La ingesta del 22-nov procesó 38 clips y 21 fotos con 0 errores.
+  - Al contrastar las marcas con el material conocido salió un falso positivo: `163215` aparecía como PRUEBA_DE_SONIDO por "para que vayan probando" (probar la comida).
+  - Corregido con reglas fuertes y débiles (las palabras débiles solo cuentan en los primeros 6 s de un clip de ≤ 15 s), con fixtures que deben y que no deben marcar.
+- Causa: confirmada por el usuario; el valor está en el proceso repetible, no en el estilo repetido. El falso positivo vino de una regla por palabra clave sin contexto.
+- Regla: en clientes con grabaciones nuevas, entregar método + guía de grabación + ingesta automática, nunca una plantilla visual cerrada. Toda marca automática por palabra clave se valida con un caso real que no debe marcar (L-003).
+- Aplicado en: `SHOOT_TO_APPROVAL.md`, `scripts/ingest_shoot.py`, `scripts/test_ingest_shoot.py`, `cantuccio-reel/METODO.md`.
 

@@ -39,7 +39,7 @@ Estas fuentes validan características y obligaciones generales, **no** los prec
 - `voice_tools.py bracket` (2026-11-27; cláusula 9 sobre L-043, L-046 y L-048): final o inicio real de una palabra con ventanas de ≥ 6 s que terminan (o empiezan) en candidatos cada 0,1 s, más el valle de nivel. Salida JSON `{word, complete_at, cut_at, valley_dB, verdict, windows}`.
   - Fixtures sin modelo en `test_voice_tools.py` (clase `Bracket`, transcriptor y medidor simulados): el caso que debe fallar (corte en 99,74 con los tiempos de whisper) y el que debe pasar (99,90 → 99,97).
   - Real, `20261122_163215.mp4`, `--side end`, "escribo", ancla 93,0: la ventana hasta 99,70 oye "yo no lo lo lo lo", hasta 99,80 también, y desde 99,90 "…yo no lo escribo" (confirmado en 100,0) → `complete_at` 99,90, `cut_at` 99,973 (−16,7 dB): reproduce L-043. Negativo: "zanahoria" → `NOT_FOUND` (código 2). Unos 42 s para 4 ventanas en CPU.
-  - Real, `--side start`, "me" (empieza en 101,02): whisper sigue oyendo "Me" en ventanas que empiezan en 101,1 y 101,2, así que solo da una cota (L-056). El corte sale del hueco de silencio: `complete_at` 101,20 (cota de whisper) → `cut_at` 101,013 (−18,2 dB, umbral −16,8 dB), justo antes del arranque medido. 8 ventanas, ~85 s. El sonido del corte sigue siendo NEEDS_HUMAN_LISTENING.
+  - Real, `--side start`, "me" (empieza en 101,02): whisper sigue oyendo "Me" en ventanas que empiezan en 101,1 y 101,2, así que solo da una cota (L-058). El corte sale del hueco de silencio: `complete_at` 101,20 (cota de whisper) → `cut_at` 101,013 (−18,2 dB, umbral −16,8 dB), justo antes del arranque medido. 8 ventanas, ~85 s. El sonido del corte sigue siendo NEEDS_HUMAN_LISTENING.
   - Límite conocido: con audio de 48 kHz, `levels` mide ventanas de `win × 16000 / 48000` (el `-ar 16000` se aplica después del filtro; los `pts` sí son reales). Registrado como L-057; la corrección va en un cambio aparte.
 - `render_gated.py` (2026-11-27; cláusula 9 sobre L-038 y L-050): `check --at-transitions` → `render --format webm --workers 1 --quiet` solo si el código es 0 y la salida dice "Check passed" → el archivo existe, es nuevo y tiene round(data-duration × fps) ± 1 fotogramas (`ffprobe -count_frames`). Telemetría desactivada (`DO_NOT_TRACK=1`, `HYPERFRAMES_NO_TELEMETRY=1`). Códigos de salida: 1 check, 2 render, 3 artefacto, 4 preparación.
   - Fixtures con subprocesos simulados en `test_render_gated.py` (check fallido → no hay render; código 0 sin "Check passed" → no hay render; artefacto viejo, ausente o truncado → fallo; tolerancia ± 1).
@@ -55,6 +55,10 @@ Estas fuentes validan características y obligaciones generales, **no** los prec
   - ~1,5 min para 6 frases.
   - Similitud de timbre de 0,76–0,82 frente a un control real de 0,93.
   - Script: `cantuccio-reel/voz_ia/synth.py`.
+- `ingest_shoot.py` (2026-11-27, L-058): inventario de una grabación.
+  - Por clip: tiras de 6 fotogramas obtenidas buscando cada instante, transcripción con whisper.cpp y marcas PRUEBA_DE_SONIDO, SIN_VOZ, ALUCINACION y CHARLA.
+  - Las fotos HEIC se convierten a JPG.
+  - Validado con Cantuccio 2026-11-22 (38 clips y 21 fotos, 0 errores); las marcas se contrastaron con el material conocido. Fixtures en `test_ingest_shoot.py`.
 - Blender: instalar y ejecutar prueba original cuando se decida la ruta B; no marcar PASS antes.
 - Escenas humanas: prueba real de grabación/consentimiento antes de afirmar credibilidad.
 - Demo de producto: captura real y permisos verificados; ninguna captura ilustrativa debe venderse como producto.

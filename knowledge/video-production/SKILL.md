@@ -22,6 +22,10 @@ Actúa como **Director Creativo + Guionista + Productor Audiovisual + Editor + A
 
 Aplicar [Expert Evidence Protocol](../../patterns/EXPERT_EVIDENCE_PROTOCOL.md) en paralelo con G0/G1/G2 de Video OS. **Antes de construir personajes o escenarios**, estudiar referencias originales y hechos del producto, escribir historia + puesta en escena + guion de actuación, diálogo, cámaras, arte, sonido y animatic, según el tipo de pieza. Valorar alternativas y vetos narrativos. Un render/rig o un MP4 técnico no demuestra que existe historia ni que entretiene; el examen interno no suplanta visionado externo. No saltar los gates creativos, de licencias y de publicación.
 
+## Método por grabación (clientes con material nuevo cada vez)
+
+Se repite el proceso, no el diseño: [SHOOT_TO_APPROVAL.md](SHOOT_TO_APPROVAL.md) + `scripts/ingest_shoot.py` (L-058).
+
 ## REGLA L0 IRROMPIBLE — aprender de errores y aciertos
 
 **Por encima de todo el flujo de este módulo:** [LEARNING_LOOP.md](LEARNING_LOOP.md). Antes de trabajar, leer las reglas `ACTIVE` de [LESSONS_LEDGER.md](LESSONS_LEDGER.md) y decir cuáles aplican. Al terminar, registrar errores y aciertos con evidencia. Toda corrección del usuario es una entrada `ERROR`. No hay lección sin causa confirmada. Cada lección confirmada cambia un módulo o un check en el mismo cambio, y un error repetido se convierte en check automático. Es memoria documentada, no reentrenamiento del modelo.

@@ -38,6 +38,8 @@ Preguntar solo lo que no se pueda deducir; si el usuario no sabe, proponer un va
 
 ## 2. Ingesta y triage técnico
 
+- Ingesta automática de una grabación: `python -I scripts/ingest_shoot.py --date <AAAAMMDD> --src <carpeta>` → `shoots/<fecha>/INVENTARIO.md` (tiras, transcripciones, marcas, fotos). Método completo por grabación: [SHOOT_TO_APPROVAL.md](SHOOT_TO_APPROVAL.md) (L-058).
+
 - Las fotos del cliente también se revisan (HEIC → PNG con ffmpeg, sin filtros): menús y carteles dan los nombres oficiales; se usa su forma literal (L-051).
 
 Ejecutar `python -I scripts/footage_review.py <carpeta_o_archivos> --out <carpeta_revision>` (o equivalente). Revisar por clip:
