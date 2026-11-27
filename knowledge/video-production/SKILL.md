@@ -1,7 +1,7 @@
 ---
 name: brain-os-video-production
 description: Especialidad reutilizable para investigación, dirección creativa, producción audiovisual y experimentación con video orgánico y publicidad, desde clips reales hasta animación 3D, sin dependencia de IA de pago.
-version: 0.8.0
+version: 0.9.0
 reviewed_at: 2026-11-26
 status: strategy-led-studio-candidate
 ---
@@ -25,6 +25,13 @@ Aplicar [Expert Evidence Protocol](../../patterns/EXPERT_EVIDENCE_PROTOCOL.md) e
 ## REGLA L0 IRROMPIBLE — aprender de errores y aciertos
 
 **Por encima de todo el flujo de este módulo:** [LEARNING_LOOP.md](LEARNING_LOOP.md). Antes de trabajar, leer las reglas `ACTIVE` de [LESSONS_LEDGER.md](LESSONS_LEDGER.md) y decir cuáles aplican. Al terminar, registrar errores y aciertos con evidencia. Toda corrección del usuario es una entrada `ERROR`. No hay lección sin causa confirmada. Cada lección confirmada cambia un módulo o un check en el mismo cambio, y un error repetido se convierte en check automático. Es memoria documentada, no reentrenamiento del modelo.
+
+## v0.9 — segunda pieza de cliente (Cantuccio "Día de apertura", aprobada)
+
+- **El texto nunca tapa al sujeto** (L-036): anotar la caja del sujeto por plano y medir la capa con [scripts/text_subject_check.py](scripts/text_subject_check.py) (≤ 3 %). HUD compacto que se acomoda según el sujeto; reencuadre desde el 4K si no hay hueco; placas suaves en lugar de veladuras.
+- **Todo audio que entre al video se transcribe antes** (L-037): las pruebas de sonido y claquetas ("uno dos, probando") se excluyen.
+- **Muestreo de 4K/60** con [scripts/filmstrip.py](scripts/filmstrip.py), nunca `-vf fps=` (L-033).
+- **Robustez del render**: visibilidad con `set` explícitos (L-034), montaje base sin cambios de parámetros y congelados con `tpad` (L-035), y la cadena se detiene si falla un paso (L-038).
 
 ## v0.8 — primer encargo real (Cantuccio): voz con ruido + motion graphics de cliente
 

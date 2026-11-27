@@ -34,6 +34,14 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 | L-029 | En timelines que se renderizan buscando el tiempo de cada fotograma (HyperFrames/GSAP), los cambios de visibilidad en un corte se programan a MEDIO fotograma (T(cut) − 1/(2·fps)), nunca justo en la frontera; la entrada empieza 1 fotograma antes pero solo es visible desde el corte |
 | L-030 | Al componer una capa WebM (base de tiempo de 1 ms) sobre un video a 30 fps, forzar ambos a la rejilla con `setpts=N/(30*TB)` antes de `overlay`; si no, se repiten o pierden fotogramas en los bordes |
 | L-031 | (USER) El sistema de motion graphics de marca de Cantuccio v05 (paleta del cartel, Anton/Lobster/Montserrat, franjas tricolores, subtítulos karaoke, tarjetas cut-the-curve, sello final) es la base aprobada para las siguientes piezas de este cliente |
+| L-032 | Una sola retícula por pieza: en 9:16, todo alineado a la izquierda en x≈120 dentro de la columna segura; centrado solo en paneles de ancho completo, y centrado de verdad |
+| L-033 | (escalada de L-013) Para muestrear fotogramas de clips 4K/60, nunca `-vf fps=N`: decodifica todo el clip. Usar `scripts/filmstrip.py`, que busca cada instante |
+| L-034 | GSAP en render por búsqueda de tiempo: la visibilidad se controla con `set` explícitos; un `fromTo` con una propiedad solo en el estado inicial no la anima, y el resultado depende del orden de búsqueda |
+| L-035 | Antes de componer, el montaje base no debe tener cambios de parámetros entre segmentos (`ffmpeg -i base -f null -` sin "parameters changed"); los congelados se generan con `tpad=stop_mode=clone` sobre el propio segmento, nunca desde un PNG |
+| L-036 | (USER) El texto nunca tapa al sujeto del plano: medir la caja del sujeto en cada plano y comprobarlo; gráficos compactos en los bordes seguros; si no hay hueco, reencuadrar en vez de tapar |
+| L-037 | Antes de usar el sonido de un clip (aunque sea ambiente), transcribirlo: "uno dos / probando / prueba / test" marca una prueba o claqueta → EXCLUIR imagen y audio. Los clips cortos de objetos neutros (vasos, paredes) son sospechosos de ser pruebas |
+| L-038 | Una cadena de producción se detiene si falla un paso: comprobar el éxito del render (y la versión y duración del artefacto) antes de medir o componer; nunca medir sobre un artefacto viejo |
+| L-039 | (USER) "Día de apertura" v03 aprobada: reloj HUD compacto que se acomoda según el sujeto, retícula izquierda, rebobinado y ambiente real son base válida para este cliente |
 ---
 
 ### L-001 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
@@ -254,9 +262,58 @@ Gobernado por [LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0). Las entradas más
 - Regla: reutilizar el sistema visual de la v05 (`cantuccio-reel/mg`) como base de las siguientes piezas de Cantuccio, corrigiendo la retícula (L-032).
 - Aplicado en: `cantuccio-reel/project.md`.
 
-### L-032 · 2026-11-26 · ERROR · UNIVERSAL · HYPOTHESIS
+### L-032 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
 - Qué pasó: el usuario señaló que en la v05 "algunos textos no estan bien distribuidos y se ven mal hubicados", sin decir cuáles.
 - Evidencia: su cita. En mis hojas de verificación, los elementos centrados (subtítulos, tarjetas, "al plato", cierre) están desplazados a un eje de x≈455 para esquivar la columna de TikTok, mientras el rótulo del chef, la receta y la dirección están alineados a la izquierda en x=120–140. En el panel final, que ocupa toda la pantalla, el logotipo queda visiblemente descentrado.
 - Causa: HYPOTHESIS. Mezclar dos sistemas de alineación (centro desplazado y alineado a la izquierda) hace que lo "casi centrado" se vea mal ubicado. Falta confirmarlo con el usuario o con ejemplos concretos.
 - Regla: (provisional) una sola retícula por pieza. En 9:16 para redes, alinear a la izquierda en un margen fijo (x=120) dentro de la columna segura; centrar solo lo que ocupa un panel propio de ancho completo, y entonces centrarlo de verdad. Pedir al usuario timecodes de los textos que ve mal ubicados.
-- Aplicado en: solo documental hasta que se confirme.
+- Aplicado en: "Día de apertura" v01–v03 (retícula única en x=120). **Confirmada (2026-11-26):** el usuario aprobó la v03 ("Me gusto. Esta terminado"), que usa esa retícula junto con L-036 (texto fuera del sujeto). La causa principal de la crítica era L-036; la retícula única queda como regla por defecto. MOTION_GRAPHICS_CRAFT §1.
+
+### L-033 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: para elegir planos de "Día de apertura" generé tiras con `-vf fps=…` sobre 6 clips 4K/60 (uno de 120 s). Más de 10 min sin terminar; hubo que detenerlo.
+- Evidencia: el proceso seguía en marcha al agotar los 600 s. Con búsquedas por instante (`filmstrip.py`), 75 fotogramas en 7 min, con coste proporcional al número de muestras y no a la duración del clip.
+- Causa: confirmada. Es el mismo patrón que L-013 (decodificar todo el 4K/60) en otra herramienta, así que es un error repetido.
+- Regla: muestrear con `scripts/filmstrip.py` (`-ss` antes de `-i` para cada instante). Por la cláusula 9 se convierte en herramienta de la skill.
+- Aplicado en: `scripts/filmstrip.py`; FOOTAGE_EDITING_CRAFT §3.
+
+### L-034 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: las etiquetas de escena del reloj ("Preparando", "Fuego"…) salían en `hyperframes check` como visibles solo ~0,22 s, mientras que en instantáneas sueltas se veían durante toda la escena.
+- Evidencia: en el JSON de `line_unread` para #lab2, la opacidad era nula entre 3,86 y 4,11 s y solo aparecía en la frontera de 4,23 s. Mi primera hipótesis (recorte de 2 px en la caja) quedó refutada: el aviso no cambió. Con `set` explícitos, 0 avisos.
+- Causa: confirmada por la corrección. `fromTo` con `opacity` solo en el estado inicial no anima esa propiedad, y el resultado dependía del orden de búsqueda (sueltas frente a secuenciales). El render también busca por tiempo.
+- Regla: en composiciones que se renderizan buscando el tiempo, la visibilidad va siempre con `tl.set` explícitos (entrada y salida); `fromTo` solo para propiedades presentes en ambos estados. Además, la etiqueta que sale debe terminar antes de que entre la siguiente.
+- Aplicado en: `cantuccio-reel/mg_c/index.html`; MOTION_GRAPHICS_CRAFT §7.
+
+### L-035 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: la composición de "Día de apertura" v01 salió con 758 de 878 fotogramas: faltaba la tarjeta final.
+- Evidencia: al decodificar el montaje base aparecía "Reconfiguring filter graph because video parameters changed" en el fotograma 758. El congelado `hold.mp4`, generado desde un PNG, tenía `color_space=unknown` frente a `bt709` en el resto. Rehecho con `tpad`: 0 cambios de parámetros y 878 fotogramas.
+- Causa: confirmada. El cambio de parámetros reinicia el grafo de filtros; el contador `N` de `setpts=N/(fps*TB)` (L-030) vuelve a 0 y la composición se corta.
+- Regla: los congelados se generan con `tpad=stop_mode=clone` sobre el propio segmento. Antes de componer, comprobar que el montaje base decodificado no tenga ningún "parameters changed", y que los fotogramas de salida coincidan con los esperados.
+- Aplicado en: `cantuccio-reel/build_c.py`; MOTION_GRAPHICS_CRAFT §7.
+
+### L-036 · 2026-11-26 · ERROR · USER · ACTIVE
+- Qué pasó: en "Día de apertura" v01 los textos (reloj, etiquetas, pregunta del gancho, subtítulos) quedaron en la franja central y tapaban la acción grabada.
+- Evidencia: cita del usuario: "Los textos me gustan pero estan mal distribuidos, estan muy al enmedio y tapan el punto de atencion del centro que es lo que estamos mostrando [...] es incomodo que los textos tapen el contenido grabado".
+- Causa: confirmada por la cita y por las hojas de verificación. Coloqué los textos según la retícula y las zonas seguras, sin medir dónde estaba el sujeto en cada plano. Las zonas seguras empujan el texto al centro, que es justo donde se graba la acción. Esto refina L-032: el problema no era solo el eje de alineación, sino que el texto tape al sujeto.
+- Regla: antes de colocar texto sobre material, medir la caja del sujeto de cada plano y comprobar que ningún texto la tape. Gráficos compactos hacia los bordes seguros (HUD pequeño arriba, subtítulos de una línea abajo). Donde no haya hueco, reencuadrar el plano (el 4K da margen para mover o acercar) en vez de tapar la acción.
+- Aplicado en: "Día de apertura" v02 (HUD compacto con placa suave, que se acomoda arriba o abajo según el sujeto de cada plano; reencuadre ×1,25 del chef con clientes; nombre y subtítulos de una línea abajo, lejos de la cara). Medido con `scripts/text_subject_check.py`: la v01 tapaba hasta el 63,4 % del sujeto (8 de 13 escenas FAIL); la v02, como máximo el 0,9 % (13/13 PASS). MOTION_GRAPHICS_CRAFT §5 y §7.
+
+### L-037 · 2026-11-26 · ERROR · USER · ACTIVE
+- Qué pasó: en "Día de apertura" v01 y v02 usé el clip `20261122_131842` (vasos) como la escena "1:18 PM Preparando", con su sonido como ambiente. Era la prueba de sonido del usuario.
+- Evidencia: citas del usuario: "Hay un clip de prueba de audio que dice uno dos probando sonido [...] ese es un clip de prueba que yo hice, grabe para los vasos para que se sepa que es un clip de prieba de sonido, lo puedes identificar porque solo estoy enfocando vasos".
+- Causa: confirmada. No transcribí el sonido de los clips que usaba como ambiente, y un clip corto de vasos sin acción no me hizo sospechar. En la revisión inicial (39 clips) solo transcribí los clips del chef.
+- Regla: transcribir todo clip cuyo sonido se vaya a usar, también el ambiente. "Uno dos", "probando", "prueba" o "test" marcan una prueba o claqueta: excluir imagen y audio. Un clip corto de un objeto neutro es sospechoso, y se pregunta si hay duda. Además, transcribir el audio final completo antes de entregar.
+- Aplicado en: v03 sin el clip (el reloj empieza en la 1:21); la transcripción del ambiente de la v03 solo da "música" y "motor", sin voces. `cantuccio-reel/project.md` (EXCLUIR SIEMPRE). Memoria `user-test-clips`. FOOTAGE_EDITING_CRAFT §3.
+
+### L-038 · 2026-11-26 · ERROR · UNIVERSAL · ACTIVE
+- Qué pasó: al editar el reloj, un comentario `//` se tragó la definición de `frac`. `hyperframes check` dio "page_error: frac is not defined" y el render se bloqueó, pero mi cadena siguió: midió la cobertura del sujeto (3 FAIL, 35,7 %) y compuso una v03 con la capa gráfica de la versión anterior.
+- Evidencia: salida de `check`/`render` con "sub_timeline_script_failure" seguida de una medición y una composición ejecutadas igualmente. Tras corregir: check superado, render de 1 m 46 s, 12/12 PASS (0,9 %) y v03 recompuesta.
+- Causa: confirmada. Encadené pasos dependientes con `;` y `&&` dentro de un subshell que no detenía los pasos siguientes, y no comprobé que el artefacto fuera nuevo.
+- Regla: cada paso de render/composición verifica el éxito del anterior (código de salida, "Render complete" y duración o número de fotogramas del artefacto nuevo) y se detiene si falla. Nunca medir sobre un artefacto que no se acaba de generar.
+- Aplicado en: solo documental en este cambio; candidata a script de pipeline (cláusula 9 si se repite).
+
+### L-039 · 2026-11-26 · ACIERTO · USER · ACTIVE
+- Qué pasó: el usuario revisó "Día de apertura" v03 (HUD que se acomoda según el sujeto, texto fuera de la acción, sin la prueba de sonido, retícula izquierda).
+- Evidencia: cita del usuario: "Me gusto. Esta terminado." Medidas de la v03: 12/12 escenas con ≤ 0,9 % del sujeto tapado, ambiente sin voces y voz del chef PASS 1,0.
+- Causa: aprobación explícita tras corregir L-036 y L-037; todavía sin datos de audiencia (AUDIENCE_UNKNOWN).
+- Regla: para Cantuccio, conservar como base el sistema de la v03 (HUD de reloj, rebobinado, ambiente real que crece, cierre del chef y polaroid del equipo), con las comprobaciones `text_subject_check.py` y la transcripción del ambiente.
+- Aplicado en: `cantuccio-reel/project.md` (v03 = FINAL).

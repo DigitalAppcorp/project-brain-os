@@ -59,9 +59,10 @@ Un editor profesional **ve todo el material antes de cortar**. Para cada clip pr
 
 `clip | duración | contenido (qué pasa) | calidad imagen (foco, exposición, estabilidad, encuadre) | calidad audio (LUFS, ruido, clipping) | momentos ★ con TC in–out | utilizable como A-roll / B-roll / descarte | notas`
 
-- ★★★ = momento que puede sostener el video (gancho, remate, emoción, frase clave). Los ★★★ se recortan con un muestreo de ≥ 5 fps del rango; la tira de keyframes solo sirve para localizarlos (L-016).
+- ★★★ = momento que puede sostener el video (gancho, remate, emoción, frase clave). Los ★★★ se recortan con un muestreo de ≥ 5 fps del rango; la tira de keyframes solo sirve para localizarlos (L-016). Las tiras se generan con [scripts/filmstrip.py](scripts/filmstrip.py), nunca con `-vf fps=` sobre 4K/60 (L-033).
 - ★★ = sirve para construir. ★ = cobertura/emergencia. ✗ = inutilizable (y por qué).
 - Para material hablado: transcripción → **paper edit** (seleccionar frases en texto, ordenarlas, luego cortar). Es el método más rápido y fiable para cabeza parlante, entrevistas y testimonios.
+- **Pruebas de sonido y claquetas** (L-037): transcribir todo clip cuyo sonido se vaya a usar. "Uno dos", "probando" o "prueba" (a menudo sobre un objeto neutro, como vasos) marcan una prueba: EXCLUIR imagen y audio, y preguntar si hay duda.
 - Detectar dónde **no hay** material: falta de B-roll para tapar un salto, falta de plano de reacción, falta de plano de cierre. Reportarlo antes de montar (`COVERAGE_GAP`).
 
 Plantilla: [templates/EDIT_LOG.md](templates/EDIT_LOG.md).

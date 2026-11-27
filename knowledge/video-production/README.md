@@ -1,6 +1,6 @@
 # Video Production OS — Brain OS
 
-**v0.8.0 · 2026-11-26 · consolidación tras el primer encargo real (voz en ruido, motion graphics de cliente) + regla L0**
+**v0.9.0 · 2026-11-26 · segunda pieza de cliente aprobada: texto fuera del sujeto, transcripción de todo el audio, robustez del render + regla L0**
 
 Habilidad reutilizable de **dirección creativa, producción audiovisual, evaluación y aprendizaje**. No es una máquina de generar anuncios ni depende de una IA de video, una voz de pago o una estética concreta.
 

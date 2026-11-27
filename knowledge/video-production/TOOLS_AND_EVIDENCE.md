@@ -37,6 +37,7 @@ Estas fuentes validan características y obligaciones generales, **no** los prec
 - Transcripción: whisper.cpp `b5907` (`whisper-bin-x64.zip`, ggml-org) + `ggml-small.bin` con SHA-256 verificado (`1be3a9b2…987b`), en `%LOCALAPPDATA%\whisper.cpp`. `TECHNICAL_SMOKE_PASS` 2026-11-26 (12 s por un clip de 25 s, CPU). Los tiempos de final de palabra no son fiables y en ruido inventa frases: usar `voice_tools.py` (`locate`, `roundtrip`).
 - `voice_tools.py`: `levels`/`jumpcut` validados con fixtures (rango 50,5 dB frente a 0,1 dB; 4 ráfagas sobre ruido rosa, error < 20 ms; clip real = trozos de la v04). `locate` y `roundtrip` validados en Cantuccio (positivo y negativo).
 - HyperFrames 0.9.100 `check`: detecta zonas seguras de TikTok/Reels/Shorts por elemento y tiempo. La columna de iconos de TikTok invade x>800 en y≈650–1450.
+- `text_subject_check.py`: mide, sobre la capa gráfica renderizada (alfa), qué porcentaje de la caja anotada del sujeto queda tapado. Validado 2026-11-26: "Día de apertura" v01 FAIL (63,4 %) frente a v02 PASS (0,9 %). Las cajas de sujeto son anotaciones humanas; no detecta sujetos.
 - Blender: instalar y ejecutar prueba original cuando se decida la ruta B; no marcar PASS antes.
 - Escenas humanas: prueba real de grabación/consentimiento antes de afirmar credibilidad.
 - Demo de producto: captura real y permisos verificados; ninguna captura ilustrativa debe venderse como producto.
