@@ -56,3 +56,6 @@ No existe CPC, CPL, CPM, CTR o ROAS universalmente "bueno"; comparar con margen,
 
 ## Checklist de publicación
 Owner aprobado / target verificado / copy legal / URL final / conversiones validadas / privacy / UTMs / frecuencia de revisión / kill-switch / rollback.
+
+### Google Ads API v26.2 — 2026-11-11
+Fuente primaria: https://developers.google.com/google-ads/api/docs/release-notes (consulta 2026-12-01). MATERIAL: comprobar configuración de superposición automática de texto en nuevos anuncios Demand Gen de video (v26 opt-in por defecto), revisar creativos antes de publicar; ajustes estacionales Demand Gen en beta, excluyen Discover; alcance único a nivel cliente y segmentación ampliada, no sumar usuarios únicos entre segmentos; manejar errores de aprobación multipartita sin eludir controles. Versión menor sin breaking changes. No se verificó elegibilidad de cuentas ni se autorizan cambios operativos.
