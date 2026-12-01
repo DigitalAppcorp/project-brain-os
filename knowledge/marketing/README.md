@@ -1,6 +1,6 @@
 # Brain OS — Marketing Intelligence & Growth
 
-> Módulo de conocimiento transversal de Project Brain OS. Estado: **base inicial documentada**. Revisión documental: **2026-10-23**. Idioma operativo: español.
+> Módulo de conocimiento transversal de Project Brain OS. Estado: **en mantenimiento**. Última revisión oficial: [registro de mantenimiento](MAINTENANCE.md#acta-de-revisión-oficial--2026-12-01). Idioma operativo: español.
 
 ## Misión
 Ser el **brazo estratégico de marketing y crecimiento** de cualquier negocio/producto: investigar, seleccionar una estrategia, definir economía unitaria, crear experimentos, medir resultados, proteger presupuesto y aprender. **No** es una biblioteca de hacks, ni un paquete de promesas de ROAS.
