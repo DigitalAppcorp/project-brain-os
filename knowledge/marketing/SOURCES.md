@@ -57,5 +57,8 @@ Nunca reemplazar un dato con un número genérico sin indicar población y fecha
 Primera revisión ordinaria: noviembre 2026. La existencia de esta fecha **no** crea por sí sola ejecución programada, commit ni actualización.
 
 ## Evidencia adicional — 2026-12-01 (revisión parcial)
-- `official_verified` | Search Console amplía medición generativa: clics, CTR, grupos de consultas, cuota de impresiones por intervalos y propiedades agrupadas | https://developers.google.com/search/blog/2026/12/search-generative-ai-insights | publicación y consulta 2026-12-01 | SEO/medición | disponibilidad individual y resultados comerciales no comprobados | verificar informes antes de definir KPI.
+- `official_verified` | Search Console amplía medición generativa: clics, CTR, grupos de consultas, cuota de impresiones y propiedades agrupadas | https://developers.google.com/search/updates | publicación y consulta 2026-12-01 | SEO/medición | disponibilidad individual y resultados comerciales no comprobados | verificar informes antes de definir KPI.
 - `official_verified` | documentación de controles IA, atribución, ranking y guías 404/sitemaps | https://developers.google.com/search/updates | 2026-11-24 y 2026-11-27; consulta 2026-12-01 | referencia técnica | no demuestra cambios de algoritmo ni nuevas obligaciones.
+
+### Google Ads API v26.2 — 2026-11-11
+Fuente primaria: https://developers.google.com/google-ads/api/docs/release-notes (consulta 2026-12-01). MATERIAL: comprobar configuración de superposición automática de texto en nuevos anuncios Demand Gen de video (v26 opt-in por defecto), revisar creativos antes de publicar; ajustes estacionales Demand Gen en beta, excluyen Discover; alcance único a nivel cliente y segmentación ampliada, no sumar usuarios únicos entre segmentos; manejar errores de aprobación multipartita sin eludir controles. Versión menor sin breaking changes. No se verificó elegibilidad de cuentas ni se autorizan cambios operativos.
