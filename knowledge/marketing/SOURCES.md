@@ -1,24 +1,24 @@
 # Fuentes primarias y registro de conocimiento
 
-Última revisión de enlaces/documentos: **2026-11-01** (baseline anterior: 2026-10-23). No significa que cada página haya sido actualizada por el proveedor ese día. Priorizar página oficial > documentación técnica > guía de producto > estudio independiente > opinión. Cada decisión de campaña debe verificar vigencia en el momento de uso.
+Última revisión de enlaces y documentos: **2026-12-01**. Las fechas de publicación, actualización y vigencia se indican por hallazgo en [MAINTENANCE.md](MAINTENANCE.md). Priorizar página oficial > documentación técnica > guía de producto > estudio independiente > opinión. Cada decisión de campaña debe verificar vigencia en el momento de uso.
 
 | Área | Fuente oficial | Para qué utilizarla | Riesgo de cambio |
 | --- | --- | --- | --- |
 | SEO y AI Search | [Google AI features](https://developers.google.com/search/docs/appearance/ai-features) | SEO válido para AI Overviews / AI Mode; no requisitos especiales de optimización | medio |
 | Contenido SEO | [Google Helpful Content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) | Originalidad, calidad, personas primero | medio |
 | Técnica SEO | [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) | Rastreo, estructura e indexación | medio |
-| Generación de leads | [Google Ads local lead generation](https://business.google.com/us/resources/articles/lead-generation/) | Journey, búsqueda local, calidad de lead, LSA | alto |
-| Leads y CRM | [Google Ads lead generation](https://business.google.com/us/accelerate/resources/articles/generate-leads/) | Conversiones que llegan a venta, canales y automación | alto |
+| Generación de leads | [Google Local Services Ads](https://support.google.com/localservices/answer/6224841?hl=en) | Elegibilidad y captación de leads de servicios locales en EE. UU. | alto |
+| Leads y CRM | [Google Ads lead generation](https://business.google.com/us/accelerate/resources/articles/generate-leads/) | Conversiones que llegan a venta, canales y automatización | alto |
 | Conversiones offline | [Enhanced conversions / Data Manager API](https://support.google.com/google-ads/answer/14274408) | Integraciones: migración 2026, ajustes de implementación | **muy alto** |
 | GA4 | [Set up events](https://developers.google.com/analytics/devguides/collection/ga4/events) | Taxonomía, DebugView, key events | medio |
-| GA4 referencia | [Recommended Events](https://developers.google.com/analytics/devguides/collection/ga4/reference/events) | sign_up, generate_lead, close_convert_lead, purchase | medio |
-| Meta Ads | [Meta Advantage+](https://www.facebook.com/business/ads/meta-advantage-plus) | Automatización y objetivos (verificar opciones regionales) | alto |
-| Meta API | [Meta Conversions API](https://developers.facebook.com/docs/marketing-api/conversions-api/) | Envío de eventos; volver a verificar permisos y deduplicación | **muy alto** |
+| GA4 referencia | [Recommended Events](https://developers.google.com/analytics/devguides/collection/ga4/reference/events?hl=en) | sign_up, generate_lead, close_convert_lead, purchase | medio |
+| Meta Ads | [Meta: herramientas para marcas](https://about.fb.com/news/2025/11/how-meta-is-helping-brands-connect-with-customers-through-culture-to-drive-brand-impact/amp/) | Referencia pública de Advantage+ Audience y controles de entrega | alto |
+| Meta API | [Meta Conversions API](https://developers.facebook.com/documentation/ads-commerce/conversions-api) | Envío de eventos; volver a verificar permisos y deduplicación | **muy alto** |
 | TikTok creatividad | [TikTok Creative Best Practices](https://ads.tiktok.com/resources/help/article/creative-best-practices?lang=es) | Video nativo, hooks, pruebas; documento con actualización 2025 | alto |
-| FTC publicidad | [FTC Advertising and Marketing](https://www.ftc.gov/business-guidance/advertising-marketing) | Veracidad de claims y obligaciones | medio |
-| FTC reseñas | [FTC Reviews and Testimonials Rule](https://www.ftc.gov/business-guidance/resources/consumer-reviews-testimonials-rule-questions-answers) | Reseñas falsas, compensaciones y testimonios | medio |
-| FTC endorsements | [FTC Endorsements](https://www.ftc.gov/business-guidance/advertising-marketing/endorsements-influencers-reviews) | Influencers y relaciones materiales | medio |
-| California privacidad | [CPPA Regulations](https://cppa.ca.gov/regulations/) | CCPA/CPRA, vigencia y reformas | **alto** |
+| FTC publicidad | [FTC Rules](https://www.ftc.gov/legal-library/browse/rules) | Registro oficial de reglas, estados y peticiones | medio |
+| FTC reseñas | [16 CFR 465: reseñas y testimonios](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-465) | Reseñas falsas, compensaciones y testimonios | medio |
+| FTC endorsements | [16 CFR 255: Endorsement Guides](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-255) | Influencers y relaciones materiales | medio |
+| California privacidad | [CalPrivacy: leyes y regulación](https://privacy.ca.gov/laws-and-regulations/) | CCPA/CPRA, vigencia y reformas | **alto** |
 | Google Ads API / presupuestos | [Release notes v26.1](https://developers.google.com/google-ads/api/docs/release-notes) | 2026-10-28: priorización de canales y límites de presupuesto por red, sujetos a elegibilidad; versión menor sin breaking changes | alto |
 | Google Search / UGC | [Prevent user-generated spam](https://developers.google.com/search/docs/monitor-debug/prevent-abuse) | 2026-10-26: indexación selectiva de páginas compartidas, moderación y vigilancia de abuso en Search Console | alto |
 | AI Search / control de entrenamiento | [Google: shared AI training control](https://developers.google.com/search/blog/2026/10/ai-training-control) | 2026-10-30: propuesta de señal compartida en robots.txt, soporte previsto para 2027; no vigente todavía | medio |
@@ -26,6 +26,14 @@
 | TikTok Ads / Smart+ | [Upgraded Smart+](https://ads.tiktok.com/resources/help/article/how-to-create-a-campaign-in-the-upgraded-smart-experience) | Documento actualizado octubre 2026 (día no especificado): flujo manual/automatizado unificado, disponibilidad por cuenta | alto |
 | TikTok Ads / creatividades | [Recommended Creatives](https://ads.tiktok.com/resources/help/article/about-recommended-creatives-in-tiktok-ads-manager) | Octubre de 2026: pestaña de sugerencias y generación IA para Smart+ web y leads, con opción de autorizar refrescos | medio |
 | California / privacidad | [CalPrivacy: SB 923](https://privacy.ca.gov/2026/09/california-expands-privacy-protections-by-strengthening-deletion-rights/) | Ley firmada 2026-09-27, vigente desde 2027-01-01; derecho de supresión ampliado y vía online para solicitudes, si aplica CCPA | muy alto |
+
+| Google Ads API / lanzamientos | [Ads Developers Blog](https://developers.google.com/ads/blog/posts/2026/11/data-manager-api-now-supports-google) y [notas de versión](https://developers.google.com/google-ads/api/docs/release-notes) | v26.2, Demand Gen, Performance Max, conversiones y diagnóstico offline. Enlaces por anuncio en el acta | **muy alto** |
+| Meta Marketing API | [Changelog v27.0](https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog/version27.0) | A partir del 4 nov.: cambios por versión en segmentación, catálogos, creativos y Lead Ads | **muy alto** |
+| Meta CAPI / QA | [Deduplicar Pixel y CAPI](https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events) | Confirmar igualdad de IDs y de nombres, y verificar diagnóstico | **muy alto** |
+| GA4 / novedades | [Registro de versiones de Analytics](https://support.google.com/analytics/answer/9164320) | Lanzamientos, disponibilidad beta y diagnósticos UPD | alto |
+| Search Console / IA | [Informe generativo y grupos](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) y [controles](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) | Métricas, cobertura, visibilidad y preferencias de uso de contenido | alto |
+| Search Console / API | [Search Analytics API, 16 nov.](https://developers.google.com/search/blog/2026/11/search-analytics-api-update) | Marca, búsqueda multimodal y filtros combinados | alto |
+| TikTok Ads / novedades | [Creative Selection](https://ads.tiktok.com/resources/help/article/about-unified-flow-for-creative-selection), [Conversion Insights](https://ads.tiktok.com/resources/help/article/about-attribution-analytics) y [Attribution Source Optimization](https://ads.tiktok.com/resources/help/article/about-attribution-source-optimization?lang=en) | Automatización por grupo creativo, ventanas, fuente para informes y señales de optimización | alto |
 
 ## Hallazgos verificados a la fecha de registro
 1. Google recomienda contenido útil, original y para personas; reglas SEO fundamentales siguen aplicando a superficies con IA.
@@ -53,5 +61,4 @@ En GA4, Meta Conversions API y reglas FTC sobre publicidad/testimonios no se ide
 Para cada nota: `claim | fuente URL | fecha de evidencia | fecha de consulta | alcance | limitaciones | acción`.
 Nunca reemplazar un dato con un número genérico sin indicar población y fecha.
 
-## Revisión próxima
-Primera revisión ordinaria: noviembre 2026. La existencia de esta fecha **no** crea por sí sola ejecución programada, commit ni actualización.
+El [acta de diciembre](MAINTENANCE.md#acta-de-revisión-oficial--2026-12-01) enlaza cada evidencia y documenta su estado al cierre. El registro de CalPrivacy y el registro de la FTC se usan para comprobar si una propuesta avanzó a regla final.
