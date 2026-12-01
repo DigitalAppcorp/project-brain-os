@@ -48,3 +48,6 @@ Creado: **2026-10-23**. Estado: `v0.1.0 / baseline`. Owner de decisiones: Produc
 
 ## Estándar de calidad del update
 Toda actualización debe indicar: fuente primaria; fecha; lo anterior vs lo nuevo; impacto; decisión recomendada; qué NO se verificó; riesgos; ruta Git/PR; si requiere revisión del Product Owner.
+
+## Acta parcial — 2026-12-01
+MATERIAL: medición generativa de Search Console (fuente oficial 2026-12-01: https://developers.google.com/search/blog/2026/12/search-generative-ai-insights). Antes: KPI SEO generales; ahora: desglose generativo cuando disponible, con límites de agregación y atribución. Acción: actualizar SEO_ORGANIC.md y SOURCES.md; no cambiar producción. Base dependiente del PR #26 (noviembre), evitando duplicaciones. Se revisaron seis PR abiertos, únicamente #26 corresponde a marketing. La revisión de Google Ads API, GA4, Meta/CAPI, TikTok, FTC y CPPA no se certifica completa; no declarar NO_MATERIAL_CHANGE para esas áreas. No se verificó disponibilidad de métricas en cuentas reales. Requiere aprobación del Product Owner.
