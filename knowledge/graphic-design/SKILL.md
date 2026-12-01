@@ -53,6 +53,12 @@ Un diseño solo alcanza `CREATIVE_REVIEW_CANDIDATE` cuando el arte visible prueb
 
 **Herencia desde 2026-10-24:** aprovecha la rama histórica `skills/diseno-grafico` y su Director de Arte UI — Pro, pero NO la integra directamente: estaba separada de main y mezclaba UI con publicidad. Esta especialidad sustituye esa autoridad creativa para piezas gráficas; la vieja rama queda como referencia histórica.
 
+## Referencia visual aprobada — DigitalApp
+
+Durante la exploración de una nueva imagen, abre el [anuncio del cotizador para fotografía de eventos](assets/references/digitalapp-fotografia-quinceanera.png). El Product Owner eligió la opción 1, con la sesión de quinceañera en exteriores, el 1 de diciembre de 2026.
+
+Toma como referencia la luz natural, la escena del oficio en acción, el espacio de la fotografía que permite leer el titular y la jerarquía de producto, rubro y precio. Adapta estos principios a la marca, la audiencia y el formato del encargo. Usa el texto y las condiciones comerciales vigentes del producto que corresponda.
+
 ## Aprendizaje explícito — validación PAZO 30-oct-2026 (v0.2)
 Feedback del PO sobre tres exploraciones: la dirección fotográfica de retrato editorial recibió aceptación visual condicional, **pero el logotipo fue incorrecto**; la dirección de collage recibió feedback favorable sobre apariencia, **pero falló la comprensión de la oferta para audiencia fría**. No generalizar una aprobación visual a todo el anuncio. Registrar como dos ejes independientes: `ART_DIRECTION_ACCEPTED_CONDITIONALLY`, `BRAND_ASSET_FAIL`, `COLD_AUDIENCE_MESSAGE_FAIL`.
 
