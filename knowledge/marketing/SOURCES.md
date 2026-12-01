@@ -55,3 +55,7 @@ Nunca reemplazar un dato con un número genérico sin indicar población y fecha
 
 ## Revisión próxima
 Primera revisión ordinaria: noviembre 2026. La existencia de esta fecha **no** crea por sí sola ejecución programada, commit ni actualización.
+
+## Evidencia adicional — 2026-12-01 (revisión parcial)
+- `official_verified` | Search Console amplía medición generativa: clics, CTR, grupos de consultas, cuota de impresiones por intervalos y propiedades agrupadas | https://developers.google.com/search/blog/2026/12/search-generative-ai-insights | publicación y consulta 2026-12-01 | SEO/medición | disponibilidad individual y resultados comerciales no comprobados | verificar informes antes de definir KPI.
+- `official_verified` | documentación de controles IA, atribución, ranking y guías 404/sitemaps | https://developers.google.com/search/updates | 2026-11-24 y 2026-11-27; consulta 2026-12-01 | referencia técnica | no demuestra cambios de algoritmo ni nuevas obligaciones.
