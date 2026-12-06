@@ -16,6 +16,10 @@ MODULES = [
     'INTENT_AND_STORY_STRATEGY.md', 'ELITE_STUDIO_WORKFLOW.md',
     'STRATEGY_REGRESSION_FIXTURES.md', 'DIRECTORIAL_SCRIPT_TO_SCREEN.md',
     'templates/EDITORIAL_WORKED_EXAMPLE.md', 'scripts/test_editorial_preflight.py',
+    'FOOTAGE_EDITING_CRAFT.md', 'templates/EDIT_LOG.md', 'scripts/footage_review.py',
+    'MOTION_GRAPHICS_CRAFT.md', 'LEARNING_LOOP.md', 'LESSONS_LEDGER.md', 'scripts/motion_trace.py',
+    'scripts/voice_tools.py', 'scripts/test_voice_tools.py', 'templates/hf_seam_helpers.js', 'scripts/filmstrip.py', 'scripts/text_subject_check.py', 'scripts/hf_transform_lint.py', 'SHOOT_TO_APPROVAL.md', 'scripts/ingest_shoot.py', 'scripts/test_ingest_shoot.py',
+    'scripts/render_gated.py', 'scripts/test_render_gated.py',
 ]
 
 
@@ -27,7 +31,7 @@ class TestVideoOS(unittest.TestCase):
 
     def test_skill_contract(self):
         s = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('version: 0.5.0', s)
+        self.assertIn('version: 0.9.0', s)
         for token in ('READ_ONLY_AUDIT', 'PILOT_PRODUCTION', 'NOT_VALIDATED',
                       'Marketing Brain', 'Design Intelligence OS', 'derechos',
                       'producción', 'publicar', 'presupuesto'):
@@ -65,6 +69,76 @@ class TestVideoOS(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, d)
         self.assertIn('DIRECTORIAL_SCRIPT_TO_SCREEN.md', skill)
+
+    def test_footage_editing_craft(self):
+        f = (ROOT / 'FOOTAGE_EDITING_CRAFT.md').read_text(encoding='utf-8')
+        for token in ('NEEDS_HUMAN_VIEWING', 'COVERAGE_GAP', 'VFR', 'HDR', '14 LUFS',  # ASCII-safe tokens (L-005)
+                      'paper edit', 'room tone', 'Zonas seguras', 'footage_review.py'):
+            with self.subTest(token=token):
+                self.assertIn(token, f)
+        self.assertIn('FOOTAGE_EDITING_CRAFT.md', (ROOT / 'SKILL.md').read_text(encoding='utf-8'))
+        ast.parse((ROOT / 'scripts/footage_review.py').read_text(encoding='utf-8'))
+
+    def test_motion_graphics_specialty(self):
+        m = (ROOT / 'MOTION_GRAPHICS_CRAFT.md').read_text(encoding='utf-8')
+        for token in ('Ley del vector', 'idle wobble', 'cut-the-curve', 'motion_trace.py',
+                      'NEEDS_HUMAN_VIEWING', 'NO SIRVE', 'DOC_VERIFIED', 'NOT_TESTED', 'LEARNING_LOOP.md'):
+            with self.subTest(token=token):
+                self.assertIn(token, m)
+        ast.parse((ROOT / 'scripts/motion_trace.py').read_text(encoding='utf-8'))
+
+    def test_learning_loop_is_unbreakable_and_first(self):
+        skill = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        loop = (ROOT / 'LEARNING_LOOP.md').read_text(encoding='utf-8')
+        self.assertIn('REGLA L0 IRROMPIBLE', skill)
+        self.assertLess(skill.index('REGLA L0 IRROMPIBLE'), skill.index('## v0.7'))
+        for token in ('IRROMPIBLE', 'HYPOTHESIS', 'RETIRED', 'ERROR', 'ACIERTO', 'check', 'no significa reentrenar'):
+            with self.subTest(token=token):
+                self.assertIn(token.lower(), loop.lower())
+
+    def test_ledger_entries_are_evidenced(self):
+        ledger = (ROOT / 'LESSONS_LEDGER.md').read_text(encoding='utf-8')
+        entries = re.split(r'^### ', ledger, flags=re.M)[1:]
+        self.assertGreater(len(entries), 0)
+        ids = [e.split(' ')[0] for e in entries]
+        self.assertEqual(len(ids), len(set(ids)), 'duplicate lesson ids')
+        for e in entries:
+            head = e.splitlines()[0]
+            with self.subTest(entry=head):
+                self.assertRegex(head, r'^L-\d{3} · \d{4}-\d{2}-\d{2} · (ERROR|ACIERTO) · (UNIVERSAL|USER|PROJECT) · (ACTIVE|HYPOTHESIS|RETIRED)$')
+                self.assertIn('- Evidencia:', e)
+                self.assertIn('- Regla:', e)
+                if 'ACTIVE' in head:
+                    self.assertIn(head.split(' ')[0], ledger.split('\n---\n')[0], 'active rule missing from summary table')
+
+    def test_v08_tools_wired(self):
+        skill = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        mg = (ROOT / 'MOTION_GRAPHICS_CRAFT.md').read_text(encoding='utf-8')
+        fe = (ROOT / 'FOOTAGE_EDITING_CRAFT.md').read_text(encoding='utf-8')
+        seams = (ROOT / 'templates/hf_seam_helpers.js').read_text(encoding='utf-8')
+        for token in ('voice_tools.py', 'hf_seam_helpers.js', 'L-027', 'L-030'):
+            with self.subTest(token=token):
+                self.assertIn(token, skill)
+        self.assertIn('hf_seam_helpers.js', mg)
+        self.assertIn('voice_tools.py', fe)
+        for token in ('function makeSeams', 'ctcIn', 'ctcOutHard', 'F1 / 2'):
+            self.assertIn(token, seams)
+        ast.parse((ROOT / 'scripts/voice_tools.py').read_text(encoding='utf-8'))
+
+    def test_clause9_escalations_wired(self):       # L-043/L-046/L-048 -> bracket; L-038/L-050 -> render_gated
+        fe = (ROOT / 'FOOTAGE_EDITING_CRAFT.md').read_text(encoding='utf-8')
+        mg = (ROOT / 'MOTION_GRAPHICS_CRAFT.md').read_text(encoding='utf-8')
+        tools = (ROOT / 'TOOLS_AND_EVIDENCE.md').read_text(encoding='utf-8')
+        cons = (ROOT / 'LESSONS_LEDGER.md').read_text(encoding='utf-8').split('## Consolidación 2026-11-27')[1]
+        self.assertIn('voice_tools.py bracket', fe)
+        self.assertIn('render_gated.py', mg)
+        for token in ('bracket', 'render_gated.py'):
+            self.assertIn(token, tools)
+        self.assertNotIn('PENDIENTE', cons.split('## ')[0])
+        vt = (ROOT / 'scripts/voice_tools.py').read_text(encoding='utf-8')
+        self.assertIn('def bracket(', vt)
+        self.assertIn('"bracket"', vt)
+        ast.parse((ROOT / 'scripts/render_gated.py').read_text(encoding='utf-8'))
 
     def test_privacy_and_experiment_guards(self):
         q = (ROOT / 'QUALITY_AND_RIGHTS.md').read_text(encoding='utf-8')

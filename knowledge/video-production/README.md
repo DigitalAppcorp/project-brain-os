@@ -1,6 +1,6 @@
 # Video Production OS — Brain OS
 
-**v0.5.0 · 2026-10-29 · dirección de guion, actuación y acabado (en validación)**
+**v0.9.0 · 2026-11-26 · segunda pieza de cliente aprobada: texto fuera del sujeto, transcripción de todo el audio, robustez del render + regla L0**
 
 Habilidad reutilizable de **dirección creativa, producción audiovisual, evaluación y aprendizaje**. No es una máquina de generar anuncios ni depende de una IA de video, una voz de pago o una estética concreta.
 
@@ -10,6 +10,7 @@ Habilidad reutilizable de **dirección creativa, producción audiovisual, evalua
 
 ## Orden de lectura, carga progresiva
 
+0. **[LEARNING_LOOP.md](LEARNING_LOOP.md) (regla L0 irrompible) y [LESSONS_LEDGER.md](LESSONS_LEDGER.md): leer las reglas activas antes de cualquier trabajo.**
 1. [SKILL.md](SKILL.md): autoridad, modos y criterios de actuación.
 2. [INTENT_AND_STORY_STRATEGY.md](INTENT_AND_STORY_STRATEGY.md): intención, conflicto, función causal de la marca y G0.
 3. [DIRECTORIAL_SCRIPT_TO_SCREEN.md](DIRECTORIAL_SCRIPT_TO_SCREEN.md): guion literario/técnico, casting, set, actuación, sonido, cámaras, final look y gates D0–D5.
@@ -18,6 +19,9 @@ Habilidad reutilizable de **dirección creativa, producción audiovisual, evalua
 6. [PRODUCTION_PLAYBOOK.md](PRODUCTION_PLAYBOOK.md): cuatro rutas y selección por factibilidad.
 7. [CREATIVE_EVIDENCE_GATE.md](CREATIVE_EVIDENCE_GATE.md): calidad real demostrada y límites de promesas.
 8. [EDITORIAL_INTELLIGENCE.md](EDITORIAL_INTELLIGENCE.md): actuación, emoción, cortes motivados, ritmo y sonido.
+8a. [MOTION_GRAPHICS_CRAFT.md](MOTION_GRAPHICS_CRAFT.md): especialidad principal; doctrina de movimiento, motores y Motion Gate ([scripts/motion_trace.py](scripts/motion_trace.py)).
+8c. Herramientas de voz [scripts/voice_tools.py](scripts/voice_tools.py) y transiciones [templates/hf_seam_helpers.js](templates/hf_seam_helpers.js) (v0.8).
+8b. [FOOTAGE_EDITING_CRAFT.md](FOOTAGE_EDITING_CRAFT.md): oficio de edición sobre clips del usuario: triage, log, estructura, corte, sonido, color, subtítulos y export ([scripts/footage_review.py](scripts/footage_review.py), [templates/EDIT_LOG.md](templates/EDIT_LOG.md)).
 9. [REFERENCE_CASEBOOK.md](REFERENCE_CASEBOOK.md): estudio crítico de tres videos del usuario sin reproducir sus activos.
 10. [QUALITY_AND_RIGHTS.md](QUALITY_AND_RIGHTS.md): derechos, audiencia, técnica y publicidad.
 11. [EXPERIMENTS_AND_MEASUREMENT.md](EXPERIMENTS_AND_MEASUREMENT.md): experimentos, métricas, sesgos.

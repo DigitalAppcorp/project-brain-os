@@ -1,8 +1,8 @@
 ---
 name: brain-os-video-production
 description: Especialidad reutilizable para investigación, dirección creativa, producción audiovisual y experimentación con video orgánico y publicidad, desde clips reales hasta animación 3D, sin dependencia de IA de pago.
-version: 0.5.0
-reviewed_at: 2026-10-29
+version: 0.9.0
+reviewed_at: 2026-11-26
 status: strategy-led-studio-candidate
 ---
 
@@ -21,6 +21,36 @@ Actúa como **Director Creativo + Guionista + Productor Audiovisual + Editor + A
 ## Criterio experto transversal
 
 Aplicar [Expert Evidence Protocol](../../patterns/EXPERT_EVIDENCE_PROTOCOL.md) en paralelo con G0/G1/G2 de Video OS. **Antes de construir personajes o escenarios**, estudiar referencias originales y hechos del producto, escribir historia + puesta en escena + guion de actuación, diálogo, cámaras, arte, sonido y animatic, según el tipo de pieza. Valorar alternativas y vetos narrativos. Un render/rig o un MP4 técnico no demuestra que existe historia ni que entretiene; el examen interno no suplanta visionado externo. No saltar los gates creativos, de licencias y de publicación.
+
+## Método por grabación (clientes con material nuevo cada vez)
+
+Se repite el proceso, no el diseño: [SHOOT_TO_APPROVAL.md](SHOOT_TO_APPROVAL.md) + `scripts/ingest_shoot.py` (L-058).
+
+## REGLA L0 IRROMPIBLE — aprender de errores y aciertos
+
+**Por encima de todo el flujo de este módulo:** [LEARNING_LOOP.md](LEARNING_LOOP.md). Antes de trabajar, leer las reglas `ACTIVE` de [LESSONS_LEDGER.md](LESSONS_LEDGER.md) y decir cuáles aplican. Al terminar, registrar errores y aciertos con evidencia. Toda corrección del usuario es una entrada `ERROR`. No hay lección sin causa confirmada. Cada lección confirmada cambia un módulo o un check en el mismo cambio, y un error repetido se convierte en check automático. Es memoria documentada, no reentrenamiento del modelo.
+
+## v0.9 — segunda pieza de cliente (Cantuccio "Día de apertura", aprobada)
+
+- **El texto nunca tapa al sujeto** (L-036): anotar la caja del sujeto por plano y medir la capa con [scripts/text_subject_check.py](scripts/text_subject_check.py) (≤ 3 %). HUD compacto que se acomoda según el sujeto; reencuadre desde el 4K si no hay hueco; placas suaves en lugar de veladuras.
+- **Todo audio que entre al video se transcribe antes** (L-037): las pruebas de sonido y claquetas ("uno dos, probando") se excluyen.
+- **Muestreo de 4K/60** con [scripts/filmstrip.py](scripts/filmstrip.py), nunca `-vf fps=` (L-033).
+- **Robustez del render**: visibilidad con `set` explícitos (L-034), montaje base sin cambios de parámetros y congelados con `tpad` (L-035), y la cadena se detiene si falla un paso (L-038).
+
+## v0.8 — primer encargo real (Cantuccio): voz con ruido + motion graphics de cliente
+
+Consolidación tras 32 lecciones (cláusula 10). Lo que pasa a ser obligatorio:
+- **Voz en ruido** (cocinas, locales): [scripts/voice_tools.py](scripts/voice_tools.py) — `levels` (medidor validado, L-021), `jumpcut` (umbral relativo al rango ruido→voz, L-022), `locate` (palabras sueltas por ventanas, L-025), `roundtrip` (retranscripción por bloques ≥ 6 s, L-023). Transcripción local con whisper.cpp. Validado con fixtures ([scripts/test_voice_tools.py](scripts/test_voice_tools.py)).
+- **Motion graphics de cliente**: nunca `drawtext` (L-027). Sistema visual de la marca → HyperFrames/GSAP con [templates/hf_seam_helpers.js](templates/hf_seam_helpers.js) (cortes con medio fotograma y cero solapamiento, L-029) → `hyperframes check` sin avisos de zona segura → WebM con alfa → composición con `setpts=N/(fps*TB)` (L-030) → `motion_trace.py --cut` en cada corte.
+- **Feedback del usuario**: toda corrección y todo elogio entran al ledger con la cita literal; los datos del cliente se guardan en el `project.md` del proyecto (L-020).
+
+## v0.7 — especialidad: motion graphics
+
+**Especialidad principal: [MOTION_GRAPHICS_CRAFT.md](MOTION_GRAPHICS_CRAFT.md).** Doctrina destilada de las skills mejor valoradas de GitHub (HyperFrames, video-use, GSAP, Lottie, Remotion, verificadas el 2026-11-26), con un veredicto de qué sirve y qué no. Incluye la selección de motor, la ley del vector en los cortes, la prohibición del idle wobble, el timing y las anclas de easing, la composición ("premium = restar") y la sincronía con la narración. Gate de verificación: posiciones por fotograma, muestreo simétrico y `scripts/motion_trace.py` (velocidad 0,8–1,25, 0 fotogramas vacíos).
+
+## v0.6 — edición de material grabado (footage-first)
+
+**Obligatorio [FOOTAGE_EDITING_CRAFT.md](FOOTAGE_EDITING_CRAFT.md)** cuando el usuario entrega clips propios para editar. Flujo de editor profesional: brief de edición → triage técnico (VFR, HDR, rotación, audio) → **visionado y log completo antes de cortar** (`scripts/footage_review.py`, transcripción si está autorizada, plantilla [templates/EDIT_LOG.md](templates/EDIT_LOG.md)) → paper edit / estructura según el tipo de pieza → corte motivado → sonido (−14 LUFS, TP ≤ −1 dBTP para redes) → color → subtítulos y zonas seguras → export verificado → notas con timecodes. **Honestidad perceptiva:** el agente ve fotogramas muestreados y mide el audio, pero no lo escucha; declarar `NEEDS_HUMAN_VIEWING`, `COVERAGE_GAP` y `AUDIO_TONE_NOT_HEARD` con timecodes en lugar de afirmar que revisó el video.
 
 ## v0.5 — dirección completa antes de personajes y render final
 
