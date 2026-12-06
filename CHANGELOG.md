@@ -1,3 +1,8 @@
+## Unreleased — 2026-12-06 (Design OS — web craft lessons)
+
+- Adds `knowledge/ui-ux-frontend/WEB_CRAFT_LESSONS.md`: 11 confirmed lessons (W-001..W-011) from a real site publication — asset cache-busting, real-scroll demo recording with a controlled page clock, component class scoping, section-reset specificity, credible testimonials, accessible scroll-snap carousel, curl-only production checks with live measurement, real-phone gate, UTM variants, CDN recompression and brand consistency — plus a separate table of this PO's preferences.
+- Routes the UI/UX SKILL to read the active rules before designing or publishing. Documented lessons, not model retraining.
+
 ## Brain OS activation completeness — 31-oct-2026
 
 - Added global discovery for optional `find-skills`, local-first token efficiency and verifiable handoffs, retaining the canonical references (no duplicate methodology).
