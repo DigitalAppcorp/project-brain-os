@@ -109,7 +109,7 @@ Aplican a los proyectos de este PO. No son normas universales.
 
 | ID | Preferencia |
 |---|---|
-| P-001 | Sin etiquetas tipo ceja (eyebrow) sobre los títulos: al PO le parecen hechas por IA |
+| P-001 | En los proyectos de este PO, no usar etiquetas tipo ceja (eyebrow) sobre títulos, portadas ni encabezados. Aplica en cualquier idioma y aunque lleven ícono, estén en mayúsculas o se llamen categoría, antetítulo o kicker. Si la información orienta al usuario, intégrala en el título o en el texto de apoyo. Conservar las etiquetas funcionales de formularios, estados y navegación. Antes de entregar, revisar las vistas de escritorio y móvil y retirar cualquier ceja decorativa. Reconfirmado en la demo de Integra360 («Limpieza residencial» sobre la portada). |
 | P-002 | Sin destellos ni brillos decorativos |
 | P-003 | Los textos venden el beneficio. Nunca explican cómo se construyó la página ni dan instrucciones sobre la página misma |
 | P-004 | Los videos de demo imitan a una persona real usando el teléfono (W-002) |
